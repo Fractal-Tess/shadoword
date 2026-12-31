@@ -19,7 +19,9 @@ axum = { workspace = true, features = ["ws"] }
 clap.workspace = true
 futures-util.workspace = true
 getrandom.workspace = true
+hound.workspace = true
 opus.workspace = true
+reqwest.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 shadoword-core = { path = "../shadoword-core", default-features = false, features = ["local-whisper"] }

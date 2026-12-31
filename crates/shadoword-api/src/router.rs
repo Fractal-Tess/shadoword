@@ -28,6 +28,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 mod docs;
+mod speech;
 
 use docs::docs;
 const INFERENCE_TIMEOUT: Duration = Duration::from_secs(5 * 60);
@@ -93,6 +94,7 @@ pub fn build_router(state: AppState) -> Router {
         .route("/v1/transcribe-wav", post(transcribe_wav))
         .route("/v1/stream", get(stream_socket))
         .layer(DefaultBodyLimit::max(MAX_RAW_WAV_BYTES))
+        .merge(speech::routes())
         .layer(from_fn_with_state(auth, require_transcription))
         .with_state(state.clone());
 

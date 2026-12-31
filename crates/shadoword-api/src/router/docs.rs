@@ -95,6 +95,11 @@ pub(super) async fn docs() -> Json<DaemonDocs> {
         },
         DocEndpoint {
             method: "POST",
+            path: "/v1/audio/speech",
+            description: r#"Admin or user token. Send application/json, e.g. {"model":"kokoro","input":"Hello.","voice":"af_heart","speed":1,"response_format":"wav"}. Returns audio/wav. Voices: af_heart (default), af_bella, am_michael, bf_emma. Speed 0.5–2. Maximum 2000 characters and 16 KiB JSON. Requires local Chorus with Kokoro 82m-v1.0."#,
+        },
+        DocEndpoint {
+            method: "POST",
             path: "/v1/transcribe-wav",
             description: "Raw WAV batch transcription for admin or user tokens.",
         },
@@ -130,6 +135,11 @@ pub(super) async fn docs() -> Json<DaemonDocs> {
         },
     ],
     env: vec![
+        DocEnvVar {
+            name: "SHADOWORD_KOKORO_CHANNEL",
+            description: "Enable local Kokoro synthesis via Chorus on 127.0.0.1:8749. Choose cpu or gpu. Unset disables synthesis.",
+            example: "cpu",
+        },
         DocEnvVar {
             name: "SHADOWORD_API_CONFIG",
             description: "API config path.",

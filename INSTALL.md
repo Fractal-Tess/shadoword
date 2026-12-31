@@ -130,7 +130,7 @@ Shadoword Desktop exposes the same three operations under Settings → Runtime w
 connected to a daemon with an admin token.
 
 - **Admin tokens** can manage tokens, models, downloads, configuration, and transcription.
-- **User tokens** can only submit batch or streaming transcription requests.
+- **User tokens** can submit batch or streaming transcription and Kokoro speech requests.
 - The last remaining admin token cannot be revoked, so a daemon cannot lock itself out.
 - `GET /health` and `GET /v1/version` are public.
 
@@ -146,6 +146,7 @@ Main endpoints:
 GET    /health
 GET    /v1/version
 POST   /v1/transcribe-wav
+POST   /v1/audio/speech
 GET    /v1/stream
 GET    /v1/overview
 GET    /v1/models
@@ -154,7 +155,9 @@ POST   /v1/tokens
 DELETE /v1/tokens/{name}
 ```
 
-See [live WebSocket transcription](crates/shadoword-api/STREAMING.md) for the v4 protocol and a standalone client.
+See the [speech API guide](crates/shadoword-api/SPEECH.md) for model setup, batch transcription,
+Kokoro synthesis and runnable examples. The [live WebSocket guide](crates/shadoword-api/STREAMING.md)
+describes the v4 protocol and standalone client. Admins can read the endpoint catalog at `GET /docs`.
 
 Use `shadoword-api --help` for configuration, model, and request-recording options.
 

@@ -114,6 +114,13 @@ impl ApiError {
         }
     }
 
+    pub fn speech_timeout() -> Self {
+        Self {
+            message: "speech synthesis timed out".to_string(),
+            ..Self::timeout()
+        }
+    }
+
     pub fn timeout() -> Self {
         Self {
             status: StatusCode::GATEWAY_TIMEOUT,

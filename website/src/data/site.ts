@@ -172,7 +172,12 @@ export const endpoints = [
   { method: 'GET', path: '/v1/config', note: '' },
   { method: 'PUT', path: '/v1/config', note: 'Restricted DTO.' },
   { method: 'POST', path: '/v1/transcribe-wav', note: 'Raw WAV body, 64 MiB cap.' },
-  { method: 'GET', path: '/v1/stream', note: 'WebSocket. Opus packets.' },
+  {
+    method: 'GET',
+    path: '/v1/stream',
+    note: 'WebSocket. Live PCM revisions and finals in v4, legacy PCM and Opus.',
+  },
+  { method: 'POST', path: '/v1/audio/speech', note: 'Kokoro text to speech. JSON in, WAV out.' },
   { method: 'GET', path: '/v1/models', note: '' },
   { method: 'POST', path: '/v1/models/{id}/select', note: '' },
   { method: 'POST', path: '/v1/downloads', note: 'Explicit catalog jobs only.' },
