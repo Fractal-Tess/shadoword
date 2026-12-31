@@ -121,7 +121,7 @@
 
       cudaDeps =
         pkgs: with pkgs.cudaPackages; [
-          cuda_cccl
+          cccl
           cuda_cudart
           cuda_nvcc
           libcublas
