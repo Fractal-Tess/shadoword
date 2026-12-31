@@ -173,6 +173,7 @@ export type DesktopEvent =
 	| { type: 'recording_started'; sample_rate: number }
 	| { type: 'recording_stopped'; processing: boolean }
 	| { type: 'recording_cancelled' }
+	| { type: 'transcript_preview'; text: string }
 	| { type: 'transcript_segment'; result: TranscriptionResult; segment_index: number }
 	| { type: 'transcription_complete'; result: TranscriptionResult; segments: number }
 	| { type: 'error'; code: string; context: string; message: string; action: string | null };
