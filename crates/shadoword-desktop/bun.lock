@@ -5,8 +5,6 @@
     "": {
       "name": "shadoword-desktop",
       "dependencies": {
-        "@fontsource-variable/azeret-mono": "^5.3.1",
-        "@fontsource/league-gothic": "^5.3.1",
         "@tauri-apps/api": "^2.13.0",
       },
       "devDependencies": {
@@ -68,10 +66,6 @@
     "@floating-ui/dom": ["@floating-ui/dom@1.8.1", "", { "dependencies": { "@floating-ui/core": "^1.8.1", "@floating-ui/utils": "^0.2.13" } }, "sha512-KNnegGZCJPfvsRRI8EdkX2iV2VLeUgpRg2H7kN4a7YlYLHP1bT3KtN9PDMVdHRbKVSNiZTtyo+fLuVWFJ+RvxQ=="],
 
     "@floating-ui/utils": ["@floating-ui/utils@0.2.13", "", {}, "sha512-5dSoJ3TQsGLtUbvINWs/cpQv8VIzMF7s3axJYsYdhE7D8CFVwT60c3RTEuXZVCmwlIp36dqaeBQ5mvy4c0A2jg=="],
-
-    "@fontsource-variable/azeret-mono": ["@fontsource-variable/azeret-mono@5.3.1", "", {}, "sha512-bbdlb633tMCa9UZsXZV0VORRUNxqq7PbTRYz3xz1xtNsbaUfE/WvioctqNuSeIaqMDVnK+Bj6T9M8VYh+N4wLQ=="],
-
-    "@fontsource/league-gothic": ["@fontsource/league-gothic@5.3.1", "", {}, "sha512-X38XECnoYevTl8KQEa5XSXvlo7oab/JFmkT64sG5ZqQ8wSt5/gADtB4QB8ohJhbUVzjvKb6CdEywZQPRkkoqjA=="],
 
     "@humanfs/core": ["@humanfs/core@0.19.2", "", { "dependencies": { "@humanfs/types": "^0.15.0" } }, "sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA=="],
 

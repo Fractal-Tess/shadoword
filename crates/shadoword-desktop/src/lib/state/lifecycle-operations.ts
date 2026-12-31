@@ -126,6 +126,9 @@ export class LifecycleOperations {
 			case 'recording_cancelled':
 				this.capture.cancelActiveSession();
 				break;
+			case 'transcript_preview':
+				this.capture.acceptPreview(event.text);
+				break;
 			case 'transcript_segment':
 				this.capture.acceptTranscriptSegment(event.segment_index, event.result);
 				break;

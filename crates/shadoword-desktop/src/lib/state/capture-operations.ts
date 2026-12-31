@@ -18,6 +18,7 @@ export class CaptureOperations {
 	private activeSessionId: string | null = null;
 	private completedSessionId: string | null = null;
 	private sessionSequence = 0;
+	private preview: string | null = null;
 	private lastCompletion: { fingerprint: string; at: number } | null = null;
 
 	constructor(private app: DesktopStateContext) {}
@@ -122,6 +123,7 @@ export class CaptureOperations {
 					? 'batch'
 					: (this.app.settings?.transcription_mode ?? null);
 			this.app.segmentResults = {};
+			this.preview = null;
 			this.app.transcript = '';
 			this.app.lastResult = null;
 		}
@@ -130,7 +132,22 @@ export class CaptureOperations {
 		this.app.statusMessage = `${this.app.recordingTranscriptionMode === 'streaming' ? 'Streaming' : 'Batch'} recording in progress`;
 	}
 
+	acceptPreview(text: string) {
+		if (!this.activeSessionId || this.app.captureState !== 'recording') return;
+		const committed = transcriptFromSegments(this.app.segmentResults);
+		this.preview = [committed, text.trim()].filter(Boolean).join('\n');
+		this.app.transcript = this.preview;
+	}
+
+	private discardPreview() {
+		if (this.preview !== null && this.app.transcript === this.preview) {
+			this.app.transcript = transcriptFromSegments(this.app.segmentResults);
+		}
+		this.preview = null;
+	}
+
 	acceptTranscriptSegment(segmentIndex: number, result: TranscriptionResult) {
+		this.preview = null;
 		if (!this.activeSessionId) this.beginRecording(result.sample_rate);
 		this.app.segmentResults = mergeTranscriptSegment(this.app.segmentResults, segmentIndex, result);
 		this.app.transcript = transcriptFromSegments(this.app.segmentResults);
@@ -159,6 +176,7 @@ export class CaptureOperations {
 		this.completedSessionId = sessionId;
 		this.lastCompletion = { fingerprint, at: now };
 		this.app.lastResult = result;
+		this.preview = null;
 		this.app.transcript = result.text;
 		if (result.text.trim()) {
 			const record = historyRecordFromCompletion(
@@ -182,6 +200,7 @@ export class CaptureOperations {
 	}
 
 	cancelActiveSession() {
+		this.discardPreview();
 		this.app.captureState = 'idle';
 		this.app.statusMessage = 'Recording cancelled';
 		this.activeSessionId = null;
@@ -202,6 +221,7 @@ export class CaptureOperations {
 			(event.context === 'hotkey' && !event.code.includes('unavailable'))
 		) {
 			this.app.captureState = 'error';
+			this.discardPreview();
 			this.activeSessionId = null;
 		}
 	}
@@ -212,6 +232,7 @@ export class CaptureOperations {
 	}
 
 	private failCapture(error: unknown, context: string) {
+		this.discardPreview();
 		this.app.captureState = 'error';
 		this.activeSessionId = null;
 		setAppError(this.app, error, context);

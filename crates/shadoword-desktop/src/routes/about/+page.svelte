@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { version } from '../../../package.json';
 	import { CodeXml, ExternalLink } from '@lucide/svelte';
 	import { Badge } from '$lib/components/ui/badge';
 	import { Button } from '$lib/components/ui/button';
@@ -70,7 +71,7 @@
 			<div class="flex items-center gap-3 border-t border-rule px-6 py-4">
 				<span class="text-sm text-muted">Linux desktop</span>
 				<strong class="ml-auto font-display text-lg font-semibold text-ink tabular-nums"
-					>0.13.0</strong
+					>{version}</strong
 				>
 				<Badge variant="outline">Production</Badge>
 			</div>

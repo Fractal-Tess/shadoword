@@ -12,6 +12,9 @@
 	let devices = $derived(status?.available_gpu_devices ?? []);
 	let compiledBackends = $derived(status?.compiled_whisper_backends ?? ['cpu']);
 	const allBackends = ['cpu', 'cuda', 'vulkan'] as const;
+	const support = $derived(
+		allBackends.map((backend) => ({ backend, built: compiledBackends.includes(backend) }))
+	);
 </script>
 
 <SettingsPanel class="mb-8">
@@ -24,8 +27,7 @@
 			class="flex flex-wrap justify-end gap-x-6 gap-y-1 text-sm max-[800px]:justify-start"
 			aria-label="Compiled Whisper backends"
 		>
-			{#each allBackends as backend (backend)}
-				{@const built = compiledBackends.includes(backend)}
+			{#each support as { backend, built } (backend)}
 				<li class={['inline-flex items-center gap-1.5', built ? 'text-ink' : 'text-muted']}>
 					{#if built}<Check size={14} aria-hidden="true" />{:else}<Minus
 							size={14}

@@ -50,7 +50,6 @@
 
 <nav class="grid shrink-0 gap-0.5" aria-label="Primary navigation">
 	{#each destinations.filter( (destination) => shell.isPageAvailable(destination.id) ) as destination (destination.id)}
-		{@const Icon = destination.icon}
 		<a
 			href={resolve(shell.hrefFor(destination.id))}
 			class={cn(
@@ -62,7 +61,7 @@
 			aria-label={destination.label}
 			title={destination.label}
 		>
-			<Icon size={18} strokeWidth={1.75} aria-hidden="true" />
+			<destination.icon size={18} strokeWidth={1.75} aria-hidden="true" />
 			<span class="truncate max-[999px]:hidden">{destination.label}</span>
 		</a>
 	{/each}
