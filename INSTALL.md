@@ -154,6 +154,8 @@ POST   /v1/tokens
 DELETE /v1/tokens/{name}
 ```
 
+See [live WebSocket transcription](crates/shadoword-api/STREAMING.md) for the v4 protocol and a standalone client.
+
 Use `shadoword-api --help` for configuration, model, and request-recording options.
 
 ## Docker

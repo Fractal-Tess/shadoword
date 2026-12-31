@@ -35,6 +35,10 @@ const MAX_VAD_SEGMENT_SECONDS: usize = 100;
 const PROTOCOL_V1: u8 = 1;
 const PROTOCOL_V2: u8 = 2;
 const PROTOCOL_V3: u8 = 3;
+const PROTOCOL_V4: u8 = 4;
+// Outside the bounded range of committed segment indices. Only one
+// speculative job may use the flow at a time.
+const PREVIEW_SEQUENCE: u64 = u64::MAX;
 
 static NEXT_FLOW_ID: AtomicU64 = AtomicU64::new(1);
 
@@ -111,6 +115,12 @@ enum ServerMessage<'a> {
         elapsed_ms: u128,
         engine: &'a str,
     },
+    Final {
+        segment_index: usize,
+        text: &'a str,
+        elapsed_ms: u128,
+        engine: &'a str,
+    },
     Done {
         text: &'a str,
         segments: &'a [String],
@@ -157,6 +167,7 @@ struct StreamSession {
     segments: Vec<String>,
     transcript_bytes: usize,
     finishing: bool,
+    preview_samples: usize,
 }
 
 pub fn parse_client_text(text: &str) -> Result<ClientText, String> {
@@ -306,9 +317,9 @@ async fn handle_text(
             let session = session
                 .as_mut()
                 .ok_or_else(|| ApiError::bad_request("stream must start before commit"))?;
-            if session.protocol_version == PROTOCOL_V3 {
+            if session.protocol_version >= PROTOCOL_V3 {
                 return Err(ApiError::bad_request(
-                    "protocol v3 commits segments automatically using server VAD",
+                    "PCM streams commit segments automatically using server VAD",
                 ));
             }
             let ready = session
@@ -327,7 +338,7 @@ async fn handle_text(
             if session.finishing {
                 return Err(ApiError::bad_request("stream is already finishing"));
             }
-            if session.protocol_version == PROTOCOL_V3 {
+            if session.protocol_version >= PROTOCOL_V3 {
                 if let Some(segment) = session.force_finish_vad() {
                     session.enqueue_vad_segment(segment)?;
                 }
@@ -365,6 +376,7 @@ async fn handle_packet(
         session.enqueue_vad_segment(segment)?;
     }
     submit_pending_vad(socket, state, completion_tx, session).await?;
+    session.maybe_preview(state, completion_tx);
     Ok(false)
 }
 
@@ -401,6 +413,14 @@ async fn submit_pending_vad(
     completion_tx: &mpsc::Sender<JobCompletion>,
     session: &mut StreamSession,
 ) -> Result<(), ApiError> {
+    // Keep the preview in the same scheduler flow and wait for its slot
+    // before submitting a final, even when per-flow credit is one.
+    if let Some(job) = session.outstanding.get(&PREVIEW_SEQUENCE) {
+        if !session.pending_segments.is_empty() {
+            job.cancel();
+        }
+        return Ok(());
+    }
     while session.window_len() < session.credit {
         let Some(segment) = session.pop_pending_vad_segment() else {
             break;
@@ -445,6 +465,28 @@ async fn handle_completion(
     if session.outstanding.remove(&completion.sequence).is_none() {
         return Ok(false);
     }
+    if completion.sequence == PREVIEW_SEQUENCE {
+        if !session.finishing && session.pending_segments.is_empty() {
+            if let Ok(result) = completion.result {
+                let response = result.response;
+                if !response.text.is_empty() && response.text.len() <= MAX_TRANSCRIPT_BYTES {
+                    send_json(
+                        socket,
+                        &ServerMessage::Partial {
+                            segment_index: session.next_sequence as usize,
+                            text: &response.text,
+                            elapsed_ms: response.elapsed_ms,
+                            engine: &response.engine,
+                        },
+                    )
+                    .await?;
+                }
+            }
+        }
+        submit_pending_vad(socket, state, completion_tx, session).await?;
+        session.maybe_preview(state, completion_tx);
+        return maybe_finish(socket, session).await;
+    }
     let response = match completion.result {
         Ok(response) => response,
         Err(error) => {
@@ -456,8 +498,9 @@ async fn handle_completion(
     };
     let ready = session.complete(completion.sequence, response.response)?;
     emit_ready(socket, session, ready).await?;
-    if session.protocol_version == PROTOCOL_V3 {
+    if session.protocol_version >= PROTOCOL_V3 {
         submit_pending_vad(socket, state, completion_tx, session).await?;
+        session.maybe_preview(state, completion_tx);
     }
     maybe_finish(socket, session).await
 }
@@ -480,16 +523,22 @@ async fn emit_ready(
     ready: Vec<(usize, TranscriptResponse)>,
 ) -> Result<(), ApiError> {
     for (segment_index, response) in ready {
-        send_json(
-            socket,
-            &ServerMessage::Partial {
+        let message = if session.protocol_version == PROTOCOL_V4 {
+            ServerMessage::Final {
                 segment_index,
                 text: &response.text,
                 elapsed_ms: response.elapsed_ms,
                 engine: &response.engine,
-            },
-        )
-        .await?;
+            }
+        } else {
+            ServerMessage::Partial {
+                segment_index,
+                text: &response.text,
+                elapsed_ms: response.elapsed_ms,
+                engine: &response.engine,
+            }
+        };
+        send_json(socket, &message).await?;
         session.segments.push(response.text);
     }
     Ok(())
