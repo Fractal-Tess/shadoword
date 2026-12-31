@@ -101,7 +101,7 @@ pub(super) async fn docs() -> Json<DaemonDocs> {
         DocEndpoint {
             method: "GET",
             path: "/v1/stream",
-            description: "WebSocket transcription for admin or user tokens. Protocol v1 remains lockstep; v2 negotiates indexed concurrent Opus segments. For v3, Start includes protocol_version=3, audio_format=pcm_f32le or pcm_s16le, sample_rate, and channels=1; binary messages contain little-endian mono PCM and the server performs VAD, segmentation, bounded scheduling, and ordered partial delivery.",
+            description: "WebSocket transcription for admin or user tokens. Opus v1 is lockstep and v2 supports indexed concurrent commits. For PCM send Start with protocol_version 3 or 4, audio_format pcm_f32le or pcm_s16le, sample_rate and channels 1. Send little-endian mono audio after Started. The server detects speech boundaries. In v3 Partial commits a segment. In v4 Partial replaces provisional text for its segment_index and Final commits that segment. Send Finish and read through Done for the complete transcript.",
         },
         DocEndpoint {
             method: "GET",

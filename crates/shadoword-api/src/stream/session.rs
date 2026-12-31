@@ -64,7 +64,53 @@ impl StreamSession {
             segments: Vec::new(),
             transcript_bytes: 0,
             finishing: false,
+            preview_samples: 0,
         })
+    }
+
+    pub(super) fn maybe_preview(
+        &mut self,
+        state: &AppState,
+        completion_tx: &mpsc::Sender<JobCompletion>,
+    ) {
+        if self.protocol_version != PROTOCOL_V4
+            || self.finishing
+            || !self.outstanding.is_empty()
+            || !self.pending_segments.is_empty()
+            || self.next_sequence as usize >= MAX_STREAM_SEGMENTS
+        {
+            return;
+        }
+        let StreamAudioInput::Pcm { segmenter, .. } = &self.audio_input else {
+            return;
+        };
+        let speech = segmenter.active_speech();
+        // Coalesce frames while a job runs. Rate-limit retries under load
+        // and space out increasingly expensive full-prefix decodes.
+        let interval = (self.sample_rate as usize).max(self.preview_samples / 4);
+        if speech.len() < self.preview_samples + interval {
+            return;
+        }
+        self.preview_samples = speech.len();
+        let input = AudioInput {
+            samples: speech.to_vec(),
+            sample_rate: self.sample_rate,
+        };
+        let Ok(job) = state
+            .runtime
+            .submit_stream(self.flow_id.clone(), PREVIEW_SEQUENCE, input)
+        else {
+            return;
+        };
+        let job = Arc::new(job);
+        self.outstanding.insert(PREVIEW_SEQUENCE, Arc::clone(&job));
+        spawn_completion_wait(
+            PREVIEW_SEQUENCE,
+            job,
+            None,
+            state.request_recorder.clone(),
+            completion_tx.clone(),
+        );
     }
 
     pub(super) fn accept_packet(&mut self, packet: &[u8]) -> Result<Vec<VadSegment>, ApiError> {
@@ -149,6 +195,7 @@ impl StreamSession {
     }
 
     pub(super) fn enqueue_vad_segment(&mut self, segment: VadSegment) -> Result<(), ApiError> {
+        self.preview_samples = 0;
         let queued_segments = self
             .next_sequence
             .saturating_add(self.pending_segments.len() as u64);

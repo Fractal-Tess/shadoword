@@ -80,6 +80,16 @@ impl VadSegmenter {
         segments
     }
 
+    /// Borrow complete frames of the active utterance without consuming the
+    /// pre-roll, changing silence detection, or committing a segment.
+    pub fn active_speech(&self) -> &[f32] {
+        if self.voiced_samples >= self.min_speech_samples {
+            &self.buffered
+        } else {
+            &[]
+        }
+    }
+
     pub fn finish(&mut self) -> Option<VadSegment> {
         if !self.pending.is_empty() {
             let frame = std::mem::take(&mut self.pending);

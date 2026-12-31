@@ -17,14 +17,16 @@ pub(super) fn validate_start(start: &StartMessage) -> Result<(), String> {
     }
     match (start.protocol_version, start.audio_format) {
         (PROTOCOL_V1 | PROTOCOL_V2, StreamAudioFormat::Opus)
-        | (PROTOCOL_V3, StreamAudioFormat::PcmF32le | StreamAudioFormat::PcmS16le) => Ok(()),
+        | (PROTOCOL_V3 | PROTOCOL_V4, StreamAudioFormat::PcmF32le | StreamAudioFormat::PcmS16le) => {
+            Ok(())
+        }
         (PROTOCOL_V1 | PROTOCOL_V2, StreamAudioFormat::PcmF32le | StreamAudioFormat::PcmS16le) => {
-            Err("raw PCM streaming requires protocol_version 3".to_string())
+            Err("raw PCM streaming requires protocol_version 3 or 4".to_string())
         }
-        (PROTOCOL_V3, StreamAudioFormat::Opus) => {
-            Err("protocol_version 3 requires audio_format pcm_f32le or pcm_s16le".to_string())
+        (PROTOCOL_V3 | PROTOCOL_V4, StreamAudioFormat::Opus) => {
+            Err("protocol_version 3 or 4 requires audio_format pcm_f32le or pcm_s16le".to_string())
         }
-        _ => Err("Start protocol_version must be 1, 2, or 3".to_string()),
+        _ => Err("Start protocol_version must be 1, 2, 3, or 4".to_string()),
     }
 }
 
@@ -124,15 +126,16 @@ pub(super) fn decode_pcm(wire_format: PcmWireFormat, packet: &[u8]) -> Result<Ve
 }
 
 pub(super) fn decode_pcm_f32le(packet: &[u8]) -> Result<Vec<f32>, ApiError> {
-    if !packet.len().is_multiple_of(PCM_F32LE_WIRE_BYTES_PER_SAMPLE) {
+    let (samples, remainder) = packet.as_chunks::<PCM_F32LE_WIRE_BYTES_PER_SAMPLE>();
+    if !remainder.is_empty() {
         return Err(ApiError::bad_request(
             "pcm_f32le packet length must be divisible by 4",
         ));
     }
-    packet
-        .chunks_exact(PCM_F32LE_WIRE_BYTES_PER_SAMPLE)
+    samples
+        .iter()
         .map(|bytes| {
-            let sample = f32::from_le_bytes([bytes[0], bytes[1], bytes[2], bytes[3]]);
+            let sample = f32::from_le_bytes(*bytes);
             if !sample.is_finite() {
                 return Err(ApiError::bad_request("pcm_f32le samples must be finite"));
             }
@@ -147,14 +150,15 @@ pub(super) fn decode_pcm_f32le(packet: &[u8]) -> Result<Vec<f32>, ApiError> {
 }
 
 pub(super) fn decode_pcm_s16le(packet: &[u8]) -> Result<Vec<f32>, ApiError> {
-    if !packet.len().is_multiple_of(PCM_S16LE_WIRE_BYTES_PER_SAMPLE) {
+    let (samples, remainder) = packet.as_chunks::<PCM_S16LE_WIRE_BYTES_PER_SAMPLE>();
+    if !remainder.is_empty() {
         return Err(ApiError::bad_request(
             "pcm_s16le packet length must be divisible by 2",
         ));
     }
-    Ok(packet
-        .chunks_exact(PCM_S16LE_WIRE_BYTES_PER_SAMPLE)
-        .map(|bytes| f32::from(i16::from_le_bytes([bytes[0], bytes[1]])) / 32_768.0)
+    Ok(samples
+        .iter()
+        .map(|bytes| f32::from(i16::from_le_bytes(*bytes)) / 32_768.0)
         .collect())
 }
 
