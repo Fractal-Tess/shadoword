@@ -35,7 +35,7 @@ pub(super) async fn run_remote_streaming(
     let credit = remote.credit().max(1);
     let protocol = remote.protocol();
     let _flow_id = remote.flow_id();
-    if protocol == RemoteProtocol::V3 {
+    if protocol.is_pcm() {
         return run_remote_pcm_streaming(
             app,
             config,
@@ -153,7 +153,11 @@ pub(super) async fn run_remote_streaming(
                         }
                         pending.accepted = true;
                     }
-                    RemoteEvent::Partial(partial) => {
+                    RemoteEvent::Preview(_) => {
+                        remote.close().await;
+                        return Err(stream_error("remote_stream", "unexpected legacy preview"));
+                    }
+                    RemoteEvent::Final(partial) => {
                         let expected = u64::try_from(results.len()).unwrap_or(u64::MAX);
                         if partial.segment_index != expected {
                             remote.close().await;
@@ -343,7 +347,14 @@ async fn run_remote_pcm_streaming(
                         }
                         next_accepted += 1;
                     }
-                    RemoteEvent::Partial(partial) => {
+                    RemoteEvent::Preview(preview) => {
+                        if preview.segment_index == results.len() as u64 && !cancelled.load(Ordering::Acquire) {
+                            let _ = app.emit(DESKTOP_EVENT_NAME, DesktopEvent::TranscriptPreview {
+                                text: preview.text,
+                            });
+                        }
+                    }
+                    RemoteEvent::Final(partial) => {
                         let expected = u64::try_from(results.len()).unwrap_or(u64::MAX);
                         if partial.segment_index != expected {
                             remote.close().await;

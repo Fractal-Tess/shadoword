@@ -231,6 +231,9 @@ pub enum DesktopEvent {
         processing: bool,
     },
     RecordingCancelled,
+    TranscriptPreview {
+        text: String,
+    },
     TranscriptSegment {
         result: TranscriptionResult,
         #[specta(type = u32)]

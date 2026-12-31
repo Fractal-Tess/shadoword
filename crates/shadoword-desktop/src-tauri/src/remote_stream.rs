@@ -16,7 +16,7 @@ const OPUS_SAMPLE_RATE: u32 = 48_000;
 const OPUS_FRAME_SAMPLES: usize = 960;
 const MAX_PACKET_BYTES: usize = 4_000;
 const MAX_PCM_PACKET_BYTES: usize = 64 * 1024;
-const V2_HANDSHAKE_TIMEOUT: Duration = Duration::from_millis(750);
+const HANDSHAKE_TIMEOUT: Duration = Duration::from_millis(750);
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
 const WRITE_TIMEOUT: Duration = Duration::from_secs(10);
 const READ_TIMEOUT: Duration = Duration::from_secs(120);
@@ -31,9 +31,10 @@ pub enum RemoteProtocol {
     V1,
     V2,
     V3,
+    V4,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, Deserialize, PartialEq, Eq)]
 pub struct RemotePartial {
     pub segment_index: u64,
     pub text: String,
@@ -56,7 +57,8 @@ pub enum RemoteEvent {
         audio_duration_ms: Option<u64>,
         sample_rate: Option<u32>,
     },
-    Partial(RemotePartial),
+    Preview(RemotePartial),
+    Final(RemotePartial),
     Done(RemoteDone),
 }
 
@@ -80,12 +82,9 @@ enum ServerMessage {
         sample_rate: Option<u32>,
     },
     #[serde(alias = "partial")]
-    Partial {
-        segment_index: u64,
-        text: String,
-        elapsed_ms: u64,
-        engine: String,
-    },
+    Partial(RemotePartial),
+    #[serde(alias = "final")]
+    Final(RemotePartial),
     #[serde(alias = "done")]
     Done { text: String, segments: Vec<String> },
     #[serde(alias = "error")]
@@ -120,36 +119,41 @@ impl RemoteStream {
         pcm_format: StreamingPcmFormat,
     ) -> Result<Self> {
         let url = stream_endpoint(endpoint)?;
-        let mut socket = connect_socket(&url, token).await?;
-        send_start(&mut socket, Some(3), sample_rate, pcm_format).await?;
-        let first_handshake = negotiate(&mut socket, RemoteProtocol::V3).await?;
-        let (socket, protocol, flow_id, credit) = match first_handshake {
-            Handshake::Negotiated {
-                protocol,
-                flow_id,
-                credit,
-            } => (socket, protocol, Some(flow_id), credit),
-            Handshake::RetryLegacy => {
-                let _ = tokio::time::timeout(CLOSE_TIMEOUT, socket.close(None)).await;
-                let mut legacy = connect_socket(&url, token).await?;
-                send_start(&mut legacy, Some(2), OPUS_SAMPLE_RATE, pcm_format).await?;
-                match negotiate(&mut legacy, RemoteProtocol::V2).await? {
-                    Handshake::Negotiated {
-                        protocol,
-                        flow_id,
-                        credit,
-                    } => (legacy, protocol, Some(flow_id), credit),
-                    Handshake::RetryLegacy => {
-                        let _ = tokio::time::timeout(CLOSE_TIMEOUT, legacy.close(None)).await;
-                        let mut fallback = connect_socket(&url, token).await?;
-                        send_start(&mut fallback, None, OPUS_SAMPLE_RATE, pcm_format).await?;
-                        (fallback, RemoteProtocol::V1, None, 1)
-                    }
+        let mut versions = [
+            RemoteProtocol::V4,
+            RemoteProtocol::V3,
+            RemoteProtocol::V2,
+            RemoteProtocol::V1,
+        ]
+        .into_iter();
+        let (socket, protocol, flow_id, credit) = loop {
+            let version = versions.next().context("no compatible stream protocol")?;
+            let mut socket = connect_socket(&url, token).await?;
+            let rate = if version.is_pcm() {
+                sample_rate
+            } else {
+                OPUS_SAMPLE_RATE
+            };
+            let requested = (version != RemoteProtocol::V1).then(|| version.version());
+            send_start(&mut socket, requested, rate, pcm_format).await?;
+            if version == RemoteProtocol::V1 {
+                break (socket, version, None, 1);
+            }
+            match negotiate(&mut socket, version).await? {
+                Handshake::Negotiated {
+                    protocol,
+                    flow_id,
+                    credit,
+                } => {
+                    break (socket, protocol, Some(flow_id), credit);
+                }
+                Handshake::RetryLegacy => {
+                    let _ = tokio::time::timeout(CLOSE_TIMEOUT, socket.close(None)).await;
                 }
             }
         };
         let (sender, receiver) = socket.split();
-        let encoder = if protocol == RemoteProtocol::V3 {
+        let encoder = if protocol.is_pcm() {
             None
         } else {
             Some(
@@ -164,7 +168,7 @@ impl RemoteStream {
             protocol,
             flow_id,
             credit,
-            sample_rate: if protocol == RemoteProtocol::V3 {
+            sample_rate: if protocol.is_pcm() {
                 sample_rate
             } else {
                 OPUS_SAMPLE_RATE
@@ -186,8 +190,10 @@ impl RemoteStream {
     }
 
     pub async fn send_samples(&mut self, samples: &[f32]) -> Result<()> {
-        if self.protocol != RemoteProtocol::V3 {
-            return Err(anyhow!("raw PCM requires remote stream protocol v3"));
+        if !self.protocol.is_pcm() {
+            return Err(anyhow!(
+                "raw PCM requires remote stream protocol v3 or later"
+            ));
         }
         let bytes_per_sample = match self.pcm_format {
             StreamingPcmFormat::S16le => std::mem::size_of::<i16>(),
@@ -207,9 +213,9 @@ impl RemoteStream {
     }
 
     pub async fn send_segment(&mut self, segment_index: u64, audio: AudioInput) -> Result<()> {
-        if self.protocol == RemoteProtocol::V3 {
+        if self.protocol.is_pcm() {
             return Err(anyhow!(
-                "protocol v3 uses server-side VAD instead of client segment commits"
+                "PCM streaming uses server-side VAD instead of client segment commits"
             ));
         }
         if audio.samples.is_empty() {
@@ -287,19 +293,17 @@ impl RemoteStream {
                             sample_rate,
                         });
                     }
-                    ServerMessage::Partial {
-                        segment_index,
-                        text,
-                        elapsed_ms,
-                        engine,
-                    } => {
-                        return Ok(RemoteEvent::Partial(RemotePartial {
-                            segment_index,
-                            text,
-                            elapsed_ms,
-                            engine,
-                        }));
+                    ServerMessage::Partial(value) => {
+                        return Ok(if self.protocol == RemoteProtocol::V4 {
+                            RemoteEvent::Preview(value)
+                        } else {
+                            RemoteEvent::Final(value)
+                        });
                     }
+                    ServerMessage::Final(value) if self.protocol == RemoteProtocol::V4 => {
+                        return Ok(RemoteEvent::Final(value));
+                    }
+                    ServerMessage::Final(_) => return Err(anyhow!("unexpected Final before v4")),
                     ServerMessage::Done { text, segments } => {
                         return Ok(RemoteEvent::Done(RemoteDone { text, segments }));
                     }
@@ -359,11 +363,11 @@ async fn send_start(
     pcm_format: StreamingPcmFormat,
 ) -> Result<()> {
     let message = match protocol_version {
-        Some(3) => serde_json::json!({
+        Some(version @ (3 | 4)) => serde_json::json!({
             "type": "Start",
             "sample_rate": sample_rate,
             "channels": 1,
-            "protocol_version": 3,
+            "protocol_version": version,
             "audio_format": match pcm_format {
                 StreamingPcmFormat::S16le => "pcm_s16le",
                 StreamingPcmFormat::F32le => "pcm_f32le",
@@ -391,7 +395,7 @@ async fn send_start(
 }
 
 async fn negotiate(socket: &mut Socket, expected: RemoteProtocol) -> Result<Handshake> {
-    let deadline = tokio::time::Instant::now() + V2_HANDSHAKE_TIMEOUT;
+    let deadline = tokio::time::Instant::now() + HANDSHAKE_TIMEOUT;
     loop {
         let remaining = deadline.saturating_duration_since(tokio::time::Instant::now());
         let first = tokio::time::timeout(remaining, socket.next()).await;
@@ -433,17 +437,22 @@ fn handshake_from_message(text: &str, expected: RemoteProtocol) -> Result<Handsh
         )),
         ServerMessage::Error { .. } => Ok(Handshake::RetryLegacy),
         _ => Err(anyhow!(
-            "remote stream sent data before completing the v2 handshake"
+            "remote stream sent data before completing the handshake"
         )),
     }
 }
 
 impl RemoteProtocol {
+    pub fn is_pcm(self) -> bool {
+        matches!(self, Self::V3 | Self::V4)
+    }
+
     fn version(self) -> u8 {
         match self {
             Self::V1 => 1,
             Self::V2 => 2,
             Self::V3 => 3,
+            Self::V4 => 4,
         }
     }
 }
@@ -451,7 +460,7 @@ impl RemoteProtocol {
 fn commit_message(protocol: RemoteProtocol, segment_index: u64) -> String {
     match protocol {
         RemoteProtocol::V1 => "CommitSegment".to_string(),
-        RemoteProtocol::V2 | RemoteProtocol::V3 => serde_json::json!({
+        RemoteProtocol::V2 | RemoteProtocol::V3 | RemoteProtocol::V4 => serde_json::json!({
             "type": "CommitSegment",
             "segment_index": segment_index,
         })
