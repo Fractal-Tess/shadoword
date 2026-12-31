@@ -18,18 +18,14 @@
 	title="Capture"
 	description="Select an input and a shortcut that works anywhere on the desktop."
 >
-	{#snippet icon()}<Keyboard size={16} aria-hidden="true" />{/snippet}
+	{#snippet icon()}<Keyboard size={18} aria-hidden="true" />{/snippet}
 	<SettingsPanel>
 		<MicrophoneSettings />
 		{#if settings.mode === 'remote' && form.transcriptionMode === 'streaming'}
 			<SettingsRow>
 				<div>
-					<label for="streaming-pcm-format" class="text-xs font-[570] text-ink">
-						Streaming PCM precision
-					</label>
-					<p class="mt-[0.2rem] text-[0.6875rem] leading-[1.45] text-ink-muted">
-						Choose the protocol-v3 wire format used for remote live audio.
-					</p>
+					<label for="streaming-pcm-format" class="row-title">Streaming PCM precision</label>
+					<p class="row-note">Choose the protocol-v3 wire format used for remote live audio.</p>
 				</div>
 				<Select
 					id="streaming-pcm-format"

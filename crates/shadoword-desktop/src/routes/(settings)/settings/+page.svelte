@@ -17,22 +17,21 @@
 	title="Runtime"
 	description="Configure connectivity, hardware, and worker behavior for the selected target."
 >
-	{#snippet icon()}<SlidersHorizontal size={16} aria-hidden="true" />{/snippet}
+	{#snippet icon()}<SlidersHorizontal size={18} aria-hidden="true" />{/snippet}
 	{#if settings.mode === 'local'}
 		<SettingsPanel class="mb-4">
 			<SettingsRow>
 				<div>
-					<span class="text-xs font-[570] text-ink">Active model</span>
-					<p class="mt-[0.2rem] text-[0.6875rem] leading-[1.45] text-ink-muted">
-						Model weights and transcription stay on this machine.
-					</p>
+					<span class="row-title">Active model</span>
+					<p class="row-note">Model weights and transcription stay on this machine.</p>
 				</div>
 				<div
-					class="grid justify-items-end gap-[0.18rem] text-right max-[800px]:justify-items-start max-[800px]:text-left"
+					class="grid justify-items-end text-right max-[800px]:justify-items-start max-[800px]:text-left"
 				>
-					<strong class="text-xs font-[590] text-ink">{settings.localModelName}</strong>
-					<span class="font-mono text-[0.6875rem] text-ink-muted">
-						{settings.activeRuntime?.whisper_accelerator ?? 'CPU'} · {settings.poolSummary}
+					<strong class="row-title">{settings.localModelName}</strong>
+					<span class="flex gap-4 text-sm text-muted">
+						<span>{settings.activeRuntime?.whisper_accelerator ?? 'CPU'}</span>
+						<span>{settings.poolSummary}</span>
 					</span>
 				</div>
 			</SettingsRow>

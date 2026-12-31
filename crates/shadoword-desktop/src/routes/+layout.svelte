@@ -1,18 +1,13 @@
 <!--
-IMPECCABLE DIRECTION CONTRACT
-THESIS: An instrument sitting on a blazing spectrum with one silent channel in it.
-OWN-WORLD: Rain-black grounds. Scarlet is the only interface accent. Heavy condensed
-  grotesque against a monospace. Radius 0 everywhere except the one riveted identity plate.
-STORY: The operator confirms which machine will do the work, holds one unmistakable
-  control, watches the void column close or stay open, and takes the text.
-FORM: Neo-Tokyo Neon Night, abstracted from cityscape to spectrum; seed 322d3899.
+The window is a dictation book on a desk: the sidebar is the desk, every page a sheet on it.
+Scarlet belongs to the microphone (the record key, the live plate, the input meter); ink marks
+selection and every other primary action. The system is in design.md at the package root.
 -->
 <script lang="ts">
 	import { afterNavigate, beforeNavigate } from '$app/navigation';
 	import { page } from '$app/state';
 	import { DesktopAppState } from '$lib/app-state.svelte';
 	import favicon from '$lib/assets/favicon.svg';
-	import BlinkingSquares from './_shell/BlinkingSquares.svelte';
 	import { BrandMark } from '$lib/components/ui/brand-mark';
 	import { Button } from '$lib/components/ui/button';
 	import { Toaster } from '$lib/components/ui/sonner';
@@ -80,35 +75,19 @@ FORM: Neo-Tokyo Neon Night, abstracted from cityscape to spectrum; seed 322d3899
 	/>
 </svelte:head>
 
-<div class="flex h-svh w-full min-w-0 flex-col overflow-hidden bg-night">
+<div class="flex h-svh w-full min-w-0 flex-col overflow-hidden bg-desk">
 	{#if app.settings?.show_window_title_bar !== false}
 		<WindowTitleBar />
 	{/if}
 	<div
-		class="relative isolate grid min-h-0 flex-1 grid-cols-[14rem_minmax(0,1fr)] overflow-hidden bg-night max-[999px]:grid-cols-[4.5rem_minmax(0,1fr)]"
+		class="relative isolate grid min-h-0 flex-1 grid-cols-[15rem_minmax(0,1fr)] overflow-hidden max-[999px]:grid-cols-[6rem_minmax(0,1fr)]"
 	>
-		<BlinkingSquares
-			class="pointer-events-none absolute inset-0 z-0"
-			fill
-			active={app.recording}
-			direction="right"
-			gridSize={74}
-			falloff={1.35}
-			fadeStart={0.12}
-			squareSize={0.22}
-			minBrightness={0.4}
-			twinkleSpeed={2}
-			twinkleStrength={0.65}
-			intensity={0.9}
-			opacity={0.78}
-			dpr={1.25}
-		/>
 		<aside
-			class="relative z-[1] col-start-1 flex min-h-0 min-w-0 [scrollbar-color:var(--line-strong)_transparent] flex-col overflow-y-auto overscroll-contain border-r border-line bg-plate"
+			class="col-start-1 flex min-h-0 min-w-0 flex-col gap-4 overflow-y-auto overscroll-contain p-3 max-[999px]:p-2 [@media(max-height:720px)]:gap-2"
 			aria-label="Shadoword controls"
 		>
 			<div
-				class="grid shrink-0 place-items-center border-b border-line px-[1.15rem] py-[0.9rem] max-[999px]:px-0 max-[999px]:[&_[data-brand-wordmark]]:hidden"
+				class="flex h-10 shrink-0 items-center px-2 max-[999px]:justify-center max-[999px]:px-0 max-[999px]:[&_[data-brand-wordmark]]:hidden"
 			>
 				<BrandMark />
 			</div>
@@ -119,31 +98,23 @@ FORM: Neo-Tokyo Neon Night, abstracted from cityscape to spectrum; seed 322d3899
 		<main
 			{@attach shell.workSurfaceAttachment}
 			tabindex="-1"
-			class="relative z-[1] col-start-2 min-w-0 [scrollbar-color:var(--line-strong)_transparent] overflow-auto bg-transparent"
+			class="col-start-2 min-w-0 overflow-auto rounded-tl-[var(--radius-entry)] border-t border-l border-rule bg-paper outline-none"
 		>
 			<div
-				class="mx-auto flex h-full min-h-0 w-[min(100%,72rem)] flex-col p-[clamp(1.1rem,2vw,1.75rem)] max-[999px]:p-[1.1rem]"
+				class="mx-auto flex h-full min-h-0 w-[min(100%,76rem)] flex-col p-8 max-[1199px]:p-6 [@media(max-height:720px)]:py-5"
 			>
 				{#if app.demo}
-					<div
-						class="mb-4 flex items-center justify-between gap-4 border border-line-strong bg-plate px-[0.8rem] py-[0.6rem] font-mono text-xs leading-[1.4] tracking-[0.04em] text-ink-dim"
-						role="status"
-					>
-						Development demo · fixture data and simulated actions
+					<div class="mb-4 shrink-0 rounded-md bg-paper-3 px-4 py-2 text-sm text-ink" role="status">
+						Development demo with fixture data and simulated actions
 					</div>
 				{/if}
 				{#if app.error}
 					<div
-						class="mb-4 flex items-center justify-between gap-4 border border-s-2 border-scarlet bg-plate px-[0.8rem] py-[0.6rem] font-mono text-xs leading-[1.4] tracking-[0.04em] text-ink-dim"
+						class="mb-4 flex shrink-0 items-center justify-between gap-4 rounded-md bg-error-soft px-4 py-2.5 text-sm text-ink"
 						role="alert"
 					>
-						<span>{app.error}</span>
-						<Button
-							variant="destructive"
-							size="sm"
-							class="shrink-0 font-mono tracking-[0.1em] uppercase"
-							onclick={() => void app.retryError()}
-						>
+						<span class="min-w-0 break-words">{app.error}</span>
+						<Button variant="outline" size="sm" onclick={() => void app.retryError()}>
 							{app.errorRetry ? 'Retry' : 'Dismiss'}
 						</Button>
 					</div>
@@ -155,7 +126,7 @@ FORM: Neo-Tokyo Neon Night, abstracted from cityscape to spectrum; seed 322d3899
 							? 'Shadoword API'
 							: mode === 'open_router'
 								? 'OpenRouter'
-								: 'Local machine'} · {poolSummary}
+								: 'Local machine'}, {poolSummary}
 				</div>
 				{@render children()}
 			</div>

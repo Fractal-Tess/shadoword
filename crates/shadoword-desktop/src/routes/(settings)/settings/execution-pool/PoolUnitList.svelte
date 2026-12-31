@@ -8,37 +8,35 @@
 </script>
 
 <div
-	class="flex items-start gap-[0.7rem] border-b border-l-2 border-line border-l-scarlet px-[0.85rem] py-3 text-scarlet-lamp"
+	class="flex items-start gap-3 border-b border-rule bg-paper-3 px-6 py-4 text-warning max-[800px]:px-4"
 >
-	<AlertTriangle size={16} />
-	<p class="m-0 text-[0.6875rem] leading-[1.45] text-ink-dim">
-		<strong class="mb-[0.08rem] block text-[0.72rem] text-ink">
+	<AlertTriangle class="mt-0.5 shrink-0" size={18} aria-hidden="true" />
+	<p class="text-sm text-ink-2">
+		<strong class="block row-title">
 			Every enabled unit loads an independent copy of the selected model.
 		</strong>
 		Plan RAM or VRAM for each worker; sharing a model file does not share its loaded memory.
 	</p>
 </div>
 
-<div class="border-b border-line">
+<div class="border-b border-rule">
 	{#each state.units as unit, index (state.rowKeys[index])}
 		<PoolUnitRow {unit} {index} />
 	{/each}
 </div>
 
-<div class="flex items-center justify-start gap-4 border-b border-line px-[0.85rem] py-[0.7rem]">
+<div class="flex flex-wrap items-center gap-2 border-b border-rule px-6 py-4 max-[800px]:px-4">
 	<Button variant="outline" size="sm" disabled={state.locked} onclick={() => state.addCpu()}
-		><Plus size={13} />Add CPU unit</Button
+		><Plus />Add CPU unit</Button
 	>
 	<Button
 		variant="outline"
 		size="sm"
 		disabled={state.locked || !state.availableGpu}
 		onclick={() => state.addGpu()}
-		><Plus size={13} />{state.availableGpu
-			? `Add GPU ${state.availableGpu.id}`
-			: 'All GPUs assigned'}</Button
+		><Plus />{state.availableGpu ? `Add GPU ${state.availableGpu.id}` : 'All GPUs assigned'}</Button
 	>
-	<span class="ml-auto font-mono text-[0.65rem] text-ink-muted">
+	<span class="ml-auto text-sm text-muted tabular-nums">
 		{state.gpuDevices.length} detected GPU{state.gpuDevices.length === 1 ? '' : 's'}
 	</span>
 </div>

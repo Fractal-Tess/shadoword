@@ -56,18 +56,12 @@
 		aria-describedby={ariaDescribedBy}
 		aria-busy={ariaBusy}
 	>
-		<span class="grid min-w-0 flex-1 gap-[0.08rem] text-left">
-			<strong
-				class="overflow-hidden text-[0.68rem] font-[590] text-ellipsis whitespace-nowrap text-ink"
+		<span class="grid min-w-0 flex-1 text-left leading-snug">
+			<strong class={['truncate font-medium', selected && 'text-ink']}
+				>{selected?.label ?? value}</strong
 			>
-				{selected?.label ?? value}
-			</strong>
 			{#if selected?.detail}
-				<small
-					class="overflow-hidden text-[0.625rem] text-ellipsis whitespace-nowrap text-ink-muted"
-				>
-					{selected.detail}
-				</small>
+				<small class="truncate text-xs text-muted">{selected.detail}</small>
 			{/if}
 		</span>
 	</SelectTrigger>
@@ -80,18 +74,10 @@
 				disabled={option.disabled}
 				class={itemClass}
 			>
-				<span class="grid min-w-0 gap-[0.08rem] text-left">
-					<strong
-						class="overflow-hidden text-[0.68rem] font-[590] text-ellipsis whitespace-nowrap text-ink"
-					>
-						{option.label}
-					</strong>
+				<span class="grid min-w-0 text-left leading-snug">
+					<strong class="truncate font-medium">{option.label}</strong>
 					{#if option.detail}
-						<small
-							class="overflow-hidden text-[0.625rem] text-ellipsis whitespace-nowrap text-ink-muted"
-						>
-							{option.detail}
-						</small>
+						<small class="truncate text-xs text-muted">{option.detail}</small>
 					{/if}
 				</span>
 			</SelectItem>

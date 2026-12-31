@@ -81,7 +81,7 @@ export class ProviderOperations {
 		this.app.activity = 'busy';
 		if (this.app.demo) {
 			this.app.overview = demoOverview;
-			this.app.connectionMessage = 'Simulated connection verified · health, status, and runtime';
+			this.app.connectionMessage = 'Simulated connection verified: health, status, and runtime';
 			this.app.activity = 'ready';
 			return;
 		}
@@ -92,7 +92,7 @@ export class ProviderOperations {
 			// useful than omitting the field, because that is the case where a
 			// missing feature is about to be mistaken for a broken connection.
 			const daemon = report.daemon_version ? `daemon ${report.daemon_version}` : 'daemon pre-0.14';
-			this.app.connectionMessage = `Connected · ${daemon} · health ${report.health_ok ? 'ok' : 'failed'} · ${report.status_model_loaded ? 'model ready' : 'model unloaded'}`;
+			this.app.connectionMessage = `Connected: ${daemon}, health ${report.health_ok ? 'ok' : 'failed'}, ${report.status_model_loaded ? 'model ready' : 'model unloaded'}`;
 			this.app.activity = 'ready';
 		} catch (error) {
 			this.app.activity = this.app.overview ? 'ready' : 'offline';

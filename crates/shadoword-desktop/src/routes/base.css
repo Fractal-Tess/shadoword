@@ -1,0 +1,89 @@
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+	border-color: var(--color-rule);
+}
+
+/* The window never scrolls; the work surface does. */
+html,
+body {
+	width: 100%;
+	min-width: 0;
+	height: 100%;
+	margin: 0;
+	overflow-x: clip;
+	overflow-y: clip;
+	background: var(--color-paper);
+}
+
+html {
+	font-synthesis: none;
+	scrollbar-color: var(--color-muted) transparent;
+}
+
+body {
+	color: var(--color-ink);
+	font-family: var(--font-sans);
+	font-size: var(--text-base);
+	line-height: 1.55;
+	caret-color: var(--color-accent);
+	-webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select,
+textarea {
+	font: inherit;
+}
+
+::selection {
+	background: color-mix(in oklab, var(--color-accent) 24%, transparent);
+	color: var(--color-ink);
+}
+
+:focus-visible {
+	outline: 2px solid var(--color-focus);
+	outline-offset: 2px;
+	scroll-margin: 1rem;
+}
+
+h1,
+h2,
+h3 {
+	margin: 0;
+	min-width: 0;
+	font-family: var(--font-display);
+	font-weight: 600;
+	letter-spacing: var(--tracking-display);
+	line-height: 1.1;
+	overflow-wrap: break-word;
+	text-wrap: balance;
+}
+
+p {
+	margin: 0;
+	max-width: 68ch;
+	text-wrap: pretty;
+}
+
+b,
+strong {
+	font-weight: 500;
+}
+
+svg {
+	display: block;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+		scroll-behavior: auto !important;
+	}
+}

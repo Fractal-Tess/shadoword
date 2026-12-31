@@ -15,7 +15,7 @@
 	let { compact = false }: { compact?: boolean } = $props();
 </script>
 
-<div class="flex min-w-0 items-center gap-[0.8rem] text-scarlet" aria-label="Shadoword">
+<div class="flex min-w-0 items-center gap-2.5 text-brand" aria-label="Shadoword">
 	<svg
 		class={cn('h-5 w-auto shrink-0', compact && 'h-[1.0625rem]')}
 		viewBox="0 0 640 414"
@@ -34,7 +34,7 @@
 	{#if !compact}
 		<span
 			data-brand-wordmark
-			class="overflow-hidden font-display text-lg leading-none font-normal tracking-[0.3em] text-ellipsis whitespace-nowrap text-ink uppercase"
+			class="truncate font-display text-xl leading-tight font-semibold tracking-(--tracking-display) text-ink"
 		>
 			Shadoword
 		</span>

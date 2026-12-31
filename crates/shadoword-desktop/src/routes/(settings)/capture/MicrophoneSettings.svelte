@@ -14,25 +14,22 @@
 	onMount(() => monitor.start());
 </script>
 
-<SettingsRow>
+<SettingsRow class="items-start">
 	<div>
-		<label for="microphone" class="text-xs font-[570] text-ink">Microphone</label>
-		<p class="mt-[0.2rem] text-[0.6875rem] leading-[1.45] text-ink-muted">
-			Used for local, self-hosted, and OpenRouter transcription.
-		</p>
-	</div>
-	<div
-		class="flex w-[var(--control-width)] max-w-full flex-wrap items-center justify-end gap-2 max-[800px]:justify-start"
-	>
+		<label for="microphone" class="row-title">Microphone</label>
+		<p class="row-note">Used for local, self-hosted, and OpenRouter transcription.</p>
 		<Button
 			variant="outline"
 			size="sm"
+			class="mt-3"
 			aria-label="Refresh microphone list"
 			disabled={settings.locked}
 			onclick={() => void settings.app.refreshInputDevices()}
 		>
 			<RefreshCw data-icon="inline-start" aria-hidden="true" />Refresh
 		</Button>
+	</div>
+	<div class="grid w-[var(--control-width)] max-w-full gap-4">
 		<Select
 			id="microphone"
 			value={form.microphone}
@@ -42,41 +39,39 @@
 			ariaLabel="Microphone"
 			menuLabel="Available inputs"
 		/>
-	</div>
-	<div
-		class="col-start-2 -mt-2 grid w-[var(--control-width)] max-w-full gap-1.5 max-[800px]:col-start-1"
-	>
-		<div class="flex items-center justify-between gap-3 text-[0.625rem] text-ink-muted">
-			<span class="font-mono tracking-[0.06em] uppercase">Selected microphone level</span>
-			<span class="font-mono text-ink"
-				>{monitor.monitoring ? `${monitor.percent}%` : 'Waiting'}</span
-			>
-		</div>
-		<div
-			class="h-2 overflow-hidden border border-line-strong bg-night"
-			role="meter"
-			aria-label="Selected microphone input level"
-			aria-valuemin={0}
-			aria-valuemax={100}
-			aria-valuenow={monitor.percent}
-			aria-valuetext={monitor.monitoring
-				? `${monitor.percent}% input level`
-				: 'Microphone level unavailable'}
-		>
+		<div class="grid gap-2">
+			<div class="flex items-center justify-between gap-3 text-xs">
+				<span class="text-muted">Selected microphone level</span>
+				<span class="text-ink tabular-nums"
+					>{monitor.monitoring ? `${monitor.percent}%` : 'Waiting'}</span
+				>
+			</div>
 			<div
-				class="h-full bg-scarlet transition-[width] duration-100 ease-out motion-reduce:transition-none"
-				style:width={`${monitor.percent}%`}
-			></div>
+				class="h-2.5 overflow-hidden rounded-sm border border-muted bg-paper"
+				role="meter"
+				aria-label="Selected microphone input level"
+				aria-valuemin={0}
+				aria-valuemax={100}
+				aria-valuenow={monitor.percent}
+				aria-valuetext={monitor.monitoring
+					? `${monitor.percent}% input level`
+					: 'Microphone level unavailable'}
+			>
+				<div
+					class="size-full origin-left bg-accent transition-transform duration-100 ease-out motion-reduce:transition-none"
+					style:transform={`scaleX(${monitor.percent / 100})`}
+				></div>
+			</div>
+			<p class="hint">
+				{monitor.error ||
+					(monitor.monitoring
+						? 'Speak near the selected microphone to confirm its signal.'
+						: 'Monitoring pauses while recording or processing.')}
+			</p>
 		</div>
-		<p class="m-0 text-[0.625rem] leading-[1.35] text-ink-muted">
-			{monitor.error ||
-				(monitor.monitoring
-					? 'Speak near the selected microphone to confirm its signal.'
-					: 'Monitoring pauses while recording or processing.')}
-		</p>
 	</div>
 	{#if settings.app.inputDevicesError}
-		<p class="col-span-full text-[0.6875rem] text-scarlet-lamp" role="alert">
+		<p class="col-span-full text-sm text-error" role="alert">
 			{settings.app.inputDevicesError}
 		</p>
 	{/if}

@@ -6,31 +6,26 @@
 	const context = getModelsContext();
 </script>
 
-<section class="border-t border-line pt-6" aria-labelledby="catalog-title">
-	<header class="flex items-end justify-between gap-4 pb-[0.9rem]">
-		<h2
-			id="catalog-title"
-			class="m-0 font-display text-[1.125rem] leading-none font-normal tracking-[0.035em] text-ink uppercase"
-		>
-			Whisper models
-		</h2>
-		<p class="m-0 text-[0.6875rem] text-ink-muted">Downloads are checksum-verified before use.</p>
+<section class="grid gap-3" aria-labelledby="catalog-title">
+	<header>
+		<h2 id="catalog-title" class="text-xl">Whisper models</h2>
+		<p class="mt-1 text-sm text-muted">Downloads are checksum-verified before use.</p>
 	</header>
 
 	{#if context.models.length > 0}
-		<div class="border border-line bg-plate">
+		<div class="rounded-card border border-rule bg-paper-2 shadow-card">
 			{#each context.models as model (model.id)}
 				<ModelRow {model} />
 			{/each}
 		</div>
 	{:else}
 		<div
-			class="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 border border-line bg-plate px-4 py-[0.85rem] text-ink-muted"
+			class="flex items-start gap-3 rounded-card border border-rule px-6 py-8 notebook-grid max-[820px]:px-4"
 		>
-			<AlertTriangle size={17} />
-			<div class="grid gap-1">
-				<strong class="text-xs text-ink">No model catalog available</strong>
-				<span class="font-mono text-[0.6875rem] text-ink-muted">
+			<AlertTriangle class="mt-0.5 shrink-0 text-warning" size={18} aria-hidden="true" />
+			<div>
+				<strong class="block row-title">No model catalog available</strong>
+				<span class="row-note">
 					Refresh the {context.mode === 'remote' ? 'Shadoword API' : 'local runtime'}.
 				</span>
 			</div>

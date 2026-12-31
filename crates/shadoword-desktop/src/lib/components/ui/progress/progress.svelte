@@ -18,7 +18,10 @@
 <ProgressPrimitive.Root
 	bind:ref
 	data-slot="progress"
-	class={cn('relative flex h-1 w-full items-center overflow-hidden bg-muted', className)}
+	class={cn(
+		'relative flex h-1.5 w-full items-center overflow-hidden rounded-sm bg-paper-3',
+		className
+	)}
 	{value}
 	{max}
 	{...restProps}
@@ -30,6 +33,6 @@
 		aria-hidden="true"
 		focusable="false"
 	>
-		<rect class="fill-primary" width={indicatorWidth} height="1" />
+		<rect class="fill-ink" width={indicatorWidth} height="1" />
 	</svg>
 </ProgressPrimitive.Root>

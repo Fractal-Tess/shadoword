@@ -19,11 +19,11 @@
 	data-slot="select-trigger"
 	data-size={size}
 	class={cn(
-		"flex h-9 w-full min-w-0 items-center justify-between gap-2 border border-line-strong bg-raised px-2.5 text-sm whitespace-nowrap text-ink transition-colors outline-none select-none hover:border-ink-muted hover:bg-raised focus-visible:border-ink focus-visible:ring-2 focus-visible:ring-ink/30 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-scarlet aria-invalid:ring-2 aria-invalid:ring-scarlet/20 data-placeholder:text-ink-muted [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:text-ink-muted [&_svg:not([class*='size-'])]:size-4",
+		"flex min-h-9 w-full min-w-0 cursor-pointer items-center justify-between gap-2 rounded-md border border-muted bg-paper-2 px-3 py-1.5 text-sm whitespace-nowrap text-ink transition-colors duration-(--dur-micro) select-none hover:not-disabled:border-ink-2 hover:not-disabled:bg-paper-3 focus-visible:outline-offset-0 disabled:cursor-not-allowed disabled:opacity-55 aria-invalid:border-error data-placeholder:text-muted [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
 		className
 	)}
 	{...restProps}
 >
 	{@render children?.()}
-	<ChevronDownIcon class="pointer-events-none size-4 text-muted-foreground" />
+	<ChevronDownIcon class="pointer-events-none size-4 text-muted" />
 </SelectPrimitive.Trigger>

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { AlertTriangle, RefreshCw, ShieldCheck } from '@lucide/svelte';
+	import { AlertTriangle, Check, LockKeyhole, RefreshCw } from '@lucide/svelte';
 	import { getSettingsContext } from './_state/context.svelte';
 	import { cn } from '$lib/utils';
 
@@ -18,18 +18,18 @@
 	);
 </script>
 
-<div class="grid justify-items-end gap-[0.35rem] max-[720px]:justify-items-start">
+<div class="grid justify-items-end gap-1 max-[820px]:justify-items-start">
 	<span
 		class={cn(
-			'inline-flex items-center gap-[0.45rem] text-[0.6875rem] text-ink-muted',
-			saveState === 'failed' && 'text-scarlet-lamp'
+			'inline-flex items-center gap-2 text-sm text-muted',
+			saveState === 'failed' && 'text-error'
 		)}
 		aria-live="polite"
 	>
 		{#if saveState === 'failed'}
 			<AlertTriangle size={14} />
 		{:else if saveState === 'saved'}
-			<ShieldCheck size={14} />
+			<Check size={14} />
 		{:else}
 			<span
 				class={cn(
@@ -41,11 +41,8 @@
 		{label}
 	</span>
 	{#if settings.app.captureLocked}
-		<span
-			class="inline-flex items-center gap-[0.35rem] text-[0.6875rem] text-ink-muted"
-			role="status"
-		>
-			<RefreshCw size={13} />
+		<span class="inline-flex items-center gap-2 text-sm text-ink" role="status">
+			<LockKeyhole size={14} aria-hidden="true" />
 			Settings locked during {settings.app.processing ? 'finalization' : 'recording'}
 		</span>
 	{/if}

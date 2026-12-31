@@ -25,20 +25,17 @@
 {#if app.settings}
 	{#key app.settings.mode}
 		<SettingsProvider>
-			<div class="grid gap-4">
+			<div class="grid gap-6">
 				<SettingsPageHeader {section} />
 				<SettingsAlerts />
-				<div class="grid gap-9">
+				<div class="grid gap-10">
 					{@render children()}
 				</div>
 			</div>
 		</SettingsProvider>
 	{/key}
 {:else}
-	<div
-		class="border border-line p-4 font-mono text-[0.8125rem] leading-6 text-ink-muted"
-		role="status"
-	>
+	<p class="rounded-card border border-rule bg-paper-2 px-6 py-5 text-sm text-muted" role="status">
 		Loading native settings…
-	</div>
+	</p>
 {/if}

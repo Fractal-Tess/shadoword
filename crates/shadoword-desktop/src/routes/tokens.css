@@ -1,0 +1,126 @@
+/* Furrow, carried onto a dictation book. Every colour, face, radius and shadow in the window
+   resolves here; components spell the roles, never a literal. */
+
+@theme static {
+	/* Surfaces. `paper` is the work area, `paper-2` a sheet lying on it, `paper-3` a well or a
+	   hovered row, `desk` the sidebar and title bar the sheets rest on. */
+	--color-paper: oklch(96% 0.011 85);
+	--color-paper-2: oklch(99.5% 0.005 85);
+	--color-paper-3: oklch(92% 0.016 85);
+	--color-desk: oklch(92.5% 0.015 85);
+	--color-grid: oklch(94.5% 0.01 85);
+
+	/* Inks. `muted` also draws every field edge, because `rule` never clears 3:1. */
+	--color-ink: oklch(18% 0.006 60);
+	--color-ink-2: oklch(28% 0.008 60);
+	--color-muted: oklch(44% 0.012 60);
+	--color-rule: oklch(86% 0.013 85);
+	--color-edge: oklch(18% 0.006 60);
+
+	/* Scarlet is the microphone: the record key, the live plate, the input meter. Ink marks
+	   selection and every other primary action, so red is never a guess. */
+	--color-brand: #e6202c;
+	--color-accent: #cc1b26;
+	--color-accent-ink: #fff7f4;
+	--color-accent-soft: oklch(94% 0.03 30);
+	--color-focus: var(--color-ink);
+
+	/* The plate heads the open page. The two live values are hex because the WebGL cell field
+	   reads them back out of the stylesheet. */
+	--color-plate: oklch(18% 0.006 60);
+	--color-plate-ink: oklch(97% 0.008 85);
+	--color-plate-muted: oklch(80% 0.012 85);
+	--color-live: #b81621;
+	--color-live-cell: #ef8d86;
+
+	--color-error: oklch(50% 0.19 27);
+	--color-error-soft: oklch(94% 0.03 27);
+	--color-success: oklch(48% 0.11 150);
+	--color-warning: oklch(52% 0.11 60);
+	--color-scrim: oklch(18% 0.006 60 / 0.45);
+
+	--font-display: 'Red Hat Display', 'Red Hat Text', ui-sans-serif, sans-serif;
+	--font-sans: 'Red Hat Text', ui-sans-serif, system-ui, sans-serif;
+	--font-mono: 'Red Hat Mono', ui-monospace, monospace;
+
+	--text-xs: 0.75rem;
+	--text-sm: 0.875rem;
+	--text-base: 1rem;
+	--text-lg: 1.2rem;
+	--text-xl: 1.44rem;
+	--text-2xl: 1.728rem;
+	--text-3xl: 2.074rem;
+	--tracking-display: -0.03em;
+
+	--radius-sm: 4px;
+	--radius-key: 6px;
+	--radius-md: 6px;
+	--radius-lg: 6px;
+	--radius-card: 10px;
+	--radius-entry: 14px;
+
+	--shadow-key: inset 0 1px 0 oklch(100% 0 0 / 0.7), 0 1px 1px oklch(18% 0.006 60 / 0.08);
+	--shadow-key-solid:
+		inset 0 1px 0 oklch(100% 0 0 / 0.22), inset 0 -2px 0 oklch(18% 0.006 60 / 0.22),
+		0 1px 2px oklch(18% 0.006 60 / 0.2);
+	--shadow-card: 0 1px 2px oklch(18% 0.006 60 / 0.06);
+	--shadow-lift:
+		0 1px 1px oklch(18% 0.006 60 / 0.1), 0 2px 4px -1px oklch(18% 0.006 60 / 0.1),
+		0 24px 44px -20px oklch(18% 0.006 60 / 0.42);
+
+	--ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+	--ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+	--ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+:root {
+	color-scheme: light dark;
+
+	--dur-micro: 120ms;
+	--dur-short: 220ms;
+	--dur-long: 420ms;
+
+	--z-raised: 10;
+	--z-sticky: 200;
+	--z-dropdown: 100;
+	--z-modal: 400;
+	--z-toast: 500;
+	--z-tooltip: 600;
+
+	/* Every operable control in a settings row is cut to one width, so the control column reads
+	   as a single edge. Readouts stay content-sized. */
+	--control-width: 20rem;
+}
+
+/* The same book at night. The app shipped dark-only before this design, so a dark desktop keeps a
+   dark window. Same roles, same hues, lightness re-derived; elevation is lightness, not shadow. */
+@media (prefers-color-scheme: dark) {
+	:root {
+		--color-paper: oklch(17% 0.008 70);
+		--color-paper-2: oklch(21% 0.009 70);
+		--color-paper-3: oklch(26% 0.01 70);
+		--color-desk: oklch(14% 0.007 70);
+		--color-grid: oklch(23.5% 0.009 70);
+
+		--color-ink: oklch(94% 0.008 85);
+		--color-ink-2: oklch(85% 0.01 85);
+		--color-muted: oklch(71% 0.012 85);
+		--color-rule: oklch(32% 0.01 70);
+		--color-edge: oklch(42% 0.012 70);
+
+		--color-accent-soft: oklch(28% 0.06 27);
+
+		--color-plate: oklch(28% 0.01 70);
+
+		--color-error: oklch(74% 0.14 27);
+		--color-error-soft: oklch(28% 0.06 27);
+		--color-success: oklch(76% 0.12 150);
+		--color-warning: oklch(79% 0.11 70);
+		--color-scrim: oklch(8% 0.006 60 / 0.6);
+
+		--shadow-key: inset 0 1px 0 oklch(100% 0 0 / 0.06);
+		--shadow-key-solid: inset 0 1px 0 oklch(100% 0 0 / 0.16);
+		--shadow-card: 0 0 0 0 transparent;
+		--shadow-lift: 0 0 0 0 transparent;
+	}
+}

@@ -15,21 +15,21 @@
 {#if context.failedDownload || context.app.captureLocked}
 	<div
 		class={cn(
-			'grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-[0.8rem] border border-line-strong bg-plate px-4 py-[0.8rem] text-ink-dim',
-			context.failedDownload && 'border-l-2 border-scarlet text-scarlet-lamp'
+			'grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-card border border-rule bg-paper-3 px-4 py-3 text-ink',
+			context.failedDownload && 'border-error bg-error-soft text-error'
 		)}
 		role={context.failedDownload ? 'alert' : 'status'}
 	>
 		{#if context.failedDownload}<AlertTriangle size={17} />{:else}<RefreshCw size={17} />{/if}
-		<div class="grid gap-[0.2rem]">
-			<strong class="text-xs text-ink"
+		<div class="grid min-w-0">
+			<strong class="row-title"
 				>{context.failedDownload
 					? 'Model download failed'
 					: context.app.processing
 						? 'Controls locked during finalization'
 						: 'Controls locked during capture'}</strong
 			>
-			<span class="text-[0.6875rem] text-ink-dim"
+			<span class="text-sm break-words text-ink"
 				>{context.failedDownload?.error ??
 					'Finish the current recording before changing the active runtime.'}</span
 			>

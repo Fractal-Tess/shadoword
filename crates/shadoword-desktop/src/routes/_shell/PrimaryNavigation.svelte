@@ -32,11 +32,13 @@
 		...route,
 		icon: destinationIcons[route.id]
 	}));
+	/** The work, then the settings, then the colophon: three groups parted by space alone. */
+	const groupStarts: ReadonlySet<PageId> = new Set<PageId>(['settings', 'about']);
 	const navigationItemClass = cn(
-		'relative grid min-h-[2.35rem] w-full grid-cols-[1.25rem_1fr] items-center gap-3 px-[1.15rem] text-left text-ink-muted no-underline',
-		'transition-colors duration-[120ms] ease-linear hover:bg-raised hover:text-ink focus-visible:-outline-offset-2',
-		'aria-[current=page]:bg-raised aria-[current=page]:text-ink',
-		'max-[999px]:grid-cols-[1.25rem] max-[999px]:justify-center max-[999px]:px-0'
+		'grid h-9 w-full grid-cols-[1.125rem_1fr] items-center gap-3 rounded-md border border-transparent px-3 text-left text-sm font-medium text-muted no-underline [@media(max-height:720px)]:h-8',
+		'transition-colors duration-(--dur-micro) ease-out hover:bg-paper-3 hover:text-ink focus-visible:-outline-offset-2 active:bg-rule',
+		'aria-[current=page]:border-rule aria-[current=page]:bg-paper-2 aria-[current=page]:text-ink aria-[current=page]:shadow-key',
+		'max-[999px]:grid-cols-[1.125rem] max-[999px]:justify-center max-[999px]:px-0'
 	);
 
 	function handleKeydown(event: KeyboardEvent, page: PageId) {
@@ -46,25 +48,22 @@
 	}
 </script>
 
-<nav class="grid gap-px py-2" aria-label="Primary navigation">
+<nav class="grid shrink-0 gap-0.5" aria-label="Primary navigation">
 	{#each destinations.filter( (destination) => shell.isPageAvailable(destination.id) ) as destination (destination.id)}
 		{@const Icon = destination.icon}
 		<a
 			href={resolve(shell.hrefFor(destination.id))}
-			class={navigationItemClass}
+			class={cn(
+				navigationItemClass,
+				groupStarts.has(destination.id) && 'mt-3 [@media(max-height:720px)]:mt-1.5'
+			)}
 			onkeydown={(event) => handleKeydown(event, destination.id)}
 			aria-current={shell.activePage === destination.id ? 'page' : undefined}
 			aria-label={destination.label}
+			title={destination.label}
 		>
-			{#if shell.activePage === destination.id}
-				<span class="absolute inset-y-0 left-0 w-0.5 bg-scarlet" aria-hidden="true"></span>
-			{/if}
-			<Icon size={20} strokeWidth={1.8} aria-hidden="true" />
-			<span
-				class="truncate font-display text-lg leading-none tracking-[0.035em] uppercase max-[999px]:hidden"
-			>
-				{destination.label}
-			</span>
+			<Icon size={18} strokeWidth={1.75} aria-hidden="true" />
+			<span class="truncate max-[999px]:hidden">{destination.label}</span>
 		</a>
 	{/each}
 </nav>

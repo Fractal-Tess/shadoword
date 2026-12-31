@@ -12,8 +12,8 @@
 
 <div
 	class={cn(
-		'grid grid-cols-[minmax(0,1fr)_auto] items-center gap-6 px-4 py-[0.9rem]',
-		'max-[800px]:grid-cols-1 max-[800px]:gap-[0.7rem]',
+		'grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-8 gap-y-3 px-6 py-4',
+		'max-[800px]:grid-cols-1 max-[800px]:px-4',
 		className
 	)}
 	{...restProps}

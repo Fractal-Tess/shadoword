@@ -11,8 +11,8 @@
 		children,
 		direction = 'right',
 		gridSize = 52,
-		squareColor = '#e6202c',
-		backgroundColor = '#07090d',
+		squareColor = '--color-live-cell',
+		backgroundColor = '--color-live',
 		falloff = 1.6,
 		fadeStart = 0.08,
 		fadeEnd = 1,
@@ -65,7 +65,7 @@
 
 <div
 	class={cn(
-		'size-full overflow-hidden transition-opacity duration-[850ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none',
+		'size-full overflow-hidden transition-opacity duration-(--dur-long) ease-out motion-reduce:transition-none',
 		fill ? 'absolute inset-0' : 'relative',
 		active ? 'opacity-100 will-change-[opacity]' : 'opacity-0',
 		className
