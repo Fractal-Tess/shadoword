@@ -13,16 +13,16 @@
     "lint": "prettier --check \"**/*.{astro,js,jsx,ts,tsx,css,md}\""
   },
   "dependencies": {
-    "@fontsource-variable/azeret-mono": "^5.3.0",
-    "@fontsource/league-gothic": "^5.3.0",
-    "@tailwindcss/vite": "^4.3.3",
-    "astro": "^7.2.0",
-    "tailwindcss": "^4.3.3"
+    "@fontsource-variable/azeret-mono": "^5.3.1",
+    "@fontsource/league-gothic": "^5.3.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.5.6",
+    "tailwindcss": "^4.3.5"
   },
   "devDependencies": {
-    "@astrojs/check": "^0.9.10",
-    "@types/node": "^26.1.2",
-    "prettier": "^3.9.6",
+    "@astrojs/check": "^0.9.12",
+    "@types/node": "^26.6.12",
+    "prettier": "^3.10.3",
     "prettier-plugin-astro": "^0.14.1",
     "typescript": "^6.0.3"
   }
