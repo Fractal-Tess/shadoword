@@ -16,7 +16,6 @@ import { sentenceCase, setAppError } from './errors';
 
 export class CaptureOperations {
 	private activeSessionId: string | null = null;
-	private completedSessionId: string | null = null;
 	private sessionSequence = 0;
 	private preview: string | null = null;
 	private lastCompletion: { fingerprint: string; at: number } | null = null;
@@ -32,14 +31,17 @@ export class CaptureOperations {
 			void this.syncActiveRecordingMetadata();
 			return;
 		}
+		const sequence = this.sessionSequence;
 		try {
 			const status = await commands.startRecording();
-			if (status.recording && this.app.captureState !== 'recording') {
+			if (status.recording && this.sessionSequence === sequence) {
 				this.beginRecording(status.sample_rate);
 				void this.syncActiveRecordingMetadata();
 			}
 		} catch (error) {
-			this.failCapture(error, 'Could not start microphone capture');
+			if (this.sessionSequence === sequence) {
+				this.failCapture(error, 'Could not start microphone capture');
+			}
 		}
 	}
 
@@ -57,31 +59,36 @@ export class CaptureOperations {
 						text: 'Keep the API on the workstation.'
 					});
 				}
-				this.completeTranscription(
-					result,
-					this.app.recordingTranscriptionMode === 'streaming' ? 1 : 1
-				);
+				this.completeTranscription(result, 1);
 				return;
 			}
 			const result = await commands.stopAndTranscribe();
+			// Native completion can arrive before the command resolves, even
+			// allowing a new recording to start in the meantime.
+			if (this.activeSessionId !== sessionId) return;
 			const segments =
 				this.app.recordingTranscriptionMode === 'streaming' ? this.app.segmentCount : 1;
-			this.completeTranscription(result, segments, sessionId);
+			this.completeTranscription(result, segments);
 		} catch (error) {
-			if (this.completedSessionId !== sessionId) this.failCapture(error, 'Transcription failed');
+			if (this.activeSessionId === sessionId) this.failCapture(error, 'Transcription failed');
 		}
 	}
 
 	async cancel() {
 		if (this.app.captureState !== 'recording') return;
+		const sessionId = this.activeSessionId;
 		try {
 			if (this.app.demo) this.cancelActiveSession();
 			else {
 				await commands.cancelRecording();
-				if (this.app.captureState === 'recording') this.cancelActiveSession();
+				if (this.activeSessionId === sessionId && this.app.captureState === 'recording') {
+					this.cancelActiveSession();
+				}
 			}
 		} catch (error) {
-			this.failCapture(error, 'Could not cancel the recording');
+			if (this.activeSessionId === sessionId) {
+				this.failCapture(error, 'Could not cancel the recording');
+			}
 		}
 	}
 
@@ -116,12 +123,8 @@ export class CaptureOperations {
 		if (this.app.captureState === 'error') this.app.clearError();
 		if (this.app.captureState !== 'recording' || !this.activeSessionId) {
 			this.activeSessionId = this.nextSessionId();
-			this.completedSessionId = null;
 			this.app.recordingMode = this.app.settings?.mode ?? null;
-			this.app.recordingTranscriptionMode =
-				this.app.settings?.mode === 'open_router'
-					? 'batch'
-					: (this.app.settings?.transcription_mode ?? null);
+			this.app.recordingTranscriptionMode = this.app.settings?.transcription_mode ?? null;
 			this.app.segmentResults = {};
 			this.preview = null;
 			this.app.transcript = '';
@@ -155,13 +158,8 @@ export class CaptureOperations {
 		this.app.statusMessage = `Received transcript segment ${segmentIndex + 1}`;
 	}
 
-	completeTranscription(
-		result: TranscriptionResult,
-		segments: number,
-		expectedSessionId?: string | null
-	) {
-		const sessionId = expectedSessionId ?? this.activeSessionId ?? this.nextSessionId();
-		if (this.completedSessionId === sessionId) return;
+	completeTranscription(result: TranscriptionResult, segments: number) {
+		const sessionId = this.activeSessionId ?? this.nextSessionId();
 		const mode = this.app.recordingMode ?? this.app.settings?.mode ?? 'remote';
 		const fingerprint = transcriptionFingerprint(mode, result, segments);
 		const now = Date.now();
@@ -173,7 +171,6 @@ export class CaptureOperations {
 			return;
 		}
 
-		this.completedSessionId = sessionId;
 		this.lastCompletion = { fingerprint, at: now };
 		this.app.lastResult = result;
 		this.preview = null;

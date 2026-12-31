@@ -57,22 +57,22 @@ export class LifecycleOperations {
 			const revisionBeforeLoad = this.eventRevision;
 			const bootstrap = await commands.loadDesktopState();
 			if (this.disposed) return;
+			this.app.settings = bootstrap.settings;
+			if (revisionBeforeLoad === this.eventRevision) {
+				this.capture.hydrateRecording(bootstrap.recording);
+			}
 			// Assigned directly rather than through `setHistory`: this is the disk
 			// contents arriving, and routing it through the setter would write them
 			// straight back out on every launch. Failure is swallowed because an
 			// unreadable history is not a reason to refuse to start recording.
 			this.app.history = await commands.loadHistory().catch(() => []);
 			if (this.disposed) return;
-			this.app.settings = bootstrap.settings;
 			this.app.inputDevices = bootstrap.input_devices;
 			this.app.inputDevicesError = bootstrap.input_devices_error;
 			this.app.hotkeyError = bootstrap.hotkey_error;
 			const localStartupError = bootstrap.local_startup_error;
 			this.app.overview =
 				bootstrap.settings.mode === 'local' ? bootstrap.local_overview : this.app.overview;
-			if (revisionBeforeLoad === this.eventRevision) {
-				this.capture.hydrateRecording(bootstrap.recording);
-			}
 			await this.app.refreshOverview();
 			if (localStartupError) {
 				this.app.error = `Local model: ${localStartupError.message}${localStartupError.action ? ` ${localStartupError.action}` : ''}`;
@@ -104,7 +104,10 @@ export class LifecycleOperations {
 	}
 
 	private handleDesktopEvent(event: DesktopEvent) {
-		this.eventRevision += 1;
+		// Status and tentative text cannot supersede the native recording phase.
+		if (event.type !== 'status' && event.type !== 'transcript_preview') {
+			this.eventRevision += 1;
+		}
 		switch (event.type) {
 			case 'status':
 				this.app.statusMessage = event.message;

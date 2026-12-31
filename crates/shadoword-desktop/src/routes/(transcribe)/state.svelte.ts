@@ -19,9 +19,7 @@ export class TranscribeState {
 	}
 
 	get transcriptionMode(): TranscriptionMode {
-		return this.mode === 'open_router'
-			? 'batch'
-			: (this.app.settings?.transcription_mode ?? 'batch');
+		return this.app.recordingTranscriptionMode ?? this.app.settings?.transcription_mode ?? 'batch';
 	}
 
 	get captureBlocked() {
