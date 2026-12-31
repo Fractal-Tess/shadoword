@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { Database, HardDrive, MemoryStick } from '@lucide/svelte';
 	import { StatusIndicator } from '$lib/components/ui/status-indicator';
 	import { Switch } from '$lib/components/ui/switch';
 	import { formatBytes } from '$lib/display';
@@ -37,21 +36,13 @@
 	});
 </script>
 
-<section class="border border-line bg-plate" aria-labelledby="runtime-title">
-	<div
-		class="grid grid-cols-[2.6rem_minmax(0,1fr)_auto] items-center gap-[0.8rem] border-b border-line p-4"
-	>
-		<div class="grid size-[2.6rem] place-items-center border border-scarlet text-scarlet-lamp">
-			<Database size={19} />
-		</div>
+<section class="rounded-card border border-rule notebook-grid" aria-labelledby="runtime-title">
+	<div class="grid gap-3 px-5 pt-5 pb-4">
 		<div>
-			<h2
-				id="runtime-title"
-				class="m-0 font-display text-[1.125rem] leading-none font-normal tracking-[0.035em] text-ink uppercase"
-			>
+			<h2 id="runtime-title" class="text-lg">
 				{context.mode === 'remote' ? 'Shadoword API model library' : 'Local model library'}
 			</h2>
-			<p class="mt-1 mb-0 text-[0.6875rem] leading-[1.4] text-ink-muted">
+			<p class="mt-1 text-sm text-muted">
 				Verified Whisper files available to this execution target.
 			</p>
 		</div>
@@ -69,61 +60,51 @@
 		/>
 	</div>
 
-	<div class="grid grid-cols-3 border-b border-line max-[720px]:grid-cols-1">
-		<div
-			class="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2 gap-y-[0.3rem] px-4 py-[0.85rem]"
-		>
-			<HardDrive class="row-span-2 text-ink-muted" size={16} />
-			<span class="text-[0.6rem] tracking-[0.06em] text-ink-muted uppercase"> Selected model </span>
-			<strong class="text-[0.72rem] text-ink">{selectedModel?.name ?? 'Custom model'}</strong>
+	<dl
+		class="border-t border-rule px-5 py-1 min-[700px]:max-[1199px]:grid min-[700px]:max-[1199px]:grid-cols-3 min-[700px]:max-[1199px]:gap-x-6 min-[1200px]:divide-y min-[1200px]:divide-rule"
+	>
+		<div class="py-3">
+			<dt class="text-xs text-muted">Selected model</dt>
+			<dd class="mt-0.5 row-title">{selectedModel?.name ?? 'Custom model'}</dd>
 		</div>
-		<div
-			class="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2 gap-y-[0.3rem] border-l border-line px-4 py-[0.85rem] max-[720px]:border-t max-[720px]:border-l-0"
-		>
-			<Database class="row-span-2 text-ink-muted" size={16} />
-			<span class="text-[0.6rem] tracking-[0.06em] text-ink-muted uppercase">
-				Catalog footprint
-			</span>
-			<strong class="text-[0.72rem] text-ink">
-				{formatBytes(installedBytes)} · {installedCount} installed
-			</strong>
-		</div>
-		<div
-			class="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2 gap-y-[0.3rem] border-l border-line px-4 py-[0.85rem] max-[720px]:border-t max-[720px]:border-l-0"
-		>
-			<MemoryStick class="row-span-2 text-ink-muted" size={16} />
-			<span class="text-[0.6rem] tracking-[0.06em] text-ink-muted uppercase">
-				Device memory in use
-			</span>
-			<strong class="text-[0.72rem] text-ink">
-				{context.gpuDevices.length > 0 ? formatBytes(usedDeviceMemory) : 'CPU runtime'}
-			</strong>
-		</div>
-	</div>
-
-	<div class="grid gap-3 border-b border-line px-4 py-[0.9rem]">
-		<div class="grid min-w-0 gap-[0.35rem]">
-			<span class="text-[0.6rem] tracking-[0.06em] text-ink-muted uppercase">Model storage</span>
-			<code
-				class="border border-line bg-night px-[0.65rem] py-[0.55rem] text-[0.62rem] leading-[1.4] [overflow-wrap:anywhere] text-ink-dim"
-				>{storagePath}</code
+		<div class="py-3">
+			<dt class="text-xs text-muted">Catalog footprint</dt>
+			<dd
+				class="mt-0.5 flex flex-wrap justify-between gap-x-4 row-title max-[1199px]:justify-start"
 			>
+				<span class="tabular-nums">{formatBytes(installedBytes)}</span>
+				<span class="font-normal">{installedCount} installed</span>
+			</dd>
 		</div>
-		<div class="grid min-w-0 gap-[0.35rem]">
-			<span class="text-[0.6rem] tracking-[0.06em] text-ink-muted uppercase">
-				Active model file
-			</span>
-			<code
-				class="border border-line bg-night px-[0.65rem] py-[0.55rem] text-[0.62rem] leading-[1.4] [overflow-wrap:anywhere] text-ink-dim"
-				>{modelPath}</code
-			>
+		<div class="py-3">
+			<dt class="text-xs text-muted">Device memory in use</dt>
+			<dd class="mt-0.5 row-title">
+				{#if context.gpuDevices.length > 0}
+					<span class="tabular-nums">{formatBytes(usedDeviceMemory)}</span>
+				{:else}
+					CPU runtime
+				{/if}
+			</dd>
 		</div>
-	</div>
+	</dl>
 
-	<div class="flex items-center justify-between gap-4 px-4 py-[0.9rem]">
-		<div class="grid">
-			<strong class="text-[0.72rem] text-ink">Preload selected model</strong>
-			<span class="mt-1 text-[0.6875rem] leading-[1.4] text-ink-muted">
+	<dl
+		class="grid gap-3 border-t border-rule px-5 py-4 min-[700px]:max-[1199px]:grid-cols-2 min-[700px]:max-[1199px]:gap-x-6"
+	>
+		<div class="min-w-0">
+			<dt class="text-xs text-muted">Model storage</dt>
+			<dd class="mt-0.5 font-mono text-xs leading-relaxed wrap-anywhere text-ink">{storagePath}</dd>
+		</div>
+		<div class="min-w-0">
+			<dt class="text-xs text-muted">Active model file</dt>
+			<dd class="mt-0.5 font-mono text-xs leading-relaxed wrap-anywhere text-ink">{modelPath}</dd>
+		</div>
+	</dl>
+
+	<div class="flex items-start justify-between gap-4 border-t border-rule px-5 py-4">
+		<div>
+			<strong class="block row-title">Preload selected model</strong>
+			<span class="mt-1 block hint">
 				Keep weights ready after startup instead of loading on first capture.
 			</span>
 		</div>

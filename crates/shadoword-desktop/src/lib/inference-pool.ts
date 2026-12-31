@@ -193,7 +193,7 @@ export function inferencePoolSummary(status: InferencePoolStatus | null | undefi
 		status.busy_units > 0 ? `${status.busy_units} busy` : null,
 		status.unhealthy_units > 0 ? `${status.unhealthy_units} unhealthy` : null
 	].filter((part): part is string => part !== null);
-	return parts.length > 0 ? parts.join(' · ') : 'No units ready';
+	return parts.length > 0 ? parts.join(', ') : 'No units ready';
 }
 
 export function nextUnitId(units: readonly ExecutionUnitConfig[], prefix: 'cpu' | 'gpu') {

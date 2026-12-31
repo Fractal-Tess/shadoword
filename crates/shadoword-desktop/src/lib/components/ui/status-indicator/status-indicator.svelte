@@ -3,55 +3,51 @@
 	import { cn } from '$lib/utils';
 
 	/**
-	 * Four runtime states in a world with one accent.
+	 * Four runtime states, told apart by shape first and colour second: a disc is ready, a diamond
+	 * needs a look, a triangle is down, and a hollow turning disc is working. The word beside it is
+	 * required, so the glyph is never the only carrier.
 	 *
-	 * The previous pill gave each state its own hue — blue, green, amber, red —
-	 * which is the dashboard reflex and which this world forbids: an instrument
-	 * lighting up in four colours has stopped telling you which light matters. But
-	 * collapsing all four onto scarlet would make "the pool has an unhealthy unit"
-	 * and "the runtime is gone" look identical, and that is a real regression on a
-	 * surface whose job is to be read at a glance.
-	 *
-	 * State is differentiated by shape, motion, and a required text label.
+	 * `onPlate` is for the ink or scarlet plate that heads the dictation page, where the state
+	 * colours would not hold their contrast and the shape alone takes the plate's ink.
 	 */
 	let {
 		state = 'ready',
 		label,
 		compact = false,
-		active = false
-	}: { state?: RuntimeState; label: string; compact?: boolean; active?: boolean } = $props();
+		active = false,
+		onPlate = false
+	}: {
+		state?: RuntimeState;
+		label: string;
+		compact?: boolean;
+		active?: boolean;
+		onPlate?: boolean;
+	} = $props();
 
-	let marked = $derived(active || state === 'warning' || state === 'offline');
-	let glyphSurface = $derived(
-		active || state === 'offline'
-			? 'bg-scarlet shadow-[0_0_0_2.5px_color-mix(in_srgb,var(--scarlet),transparent_62%)]'
-			: state === 'warning'
-				? 'bg-transparent shadow-[inset_0_0_0_1.5px_var(--scarlet-lamp)]'
-				: state === 'loading'
-					? 'bg-ink-muted'
-					: 'bg-ink'
+	let glyph = $derived(
+		active
+			? 'rounded-full bg-accent'
+			: state === 'offline'
+				? 'bg-error [clip-path:polygon(50%_4%,100%_96%,0_96%)]'
+				: state === 'warning'
+					? 'scale-90 rotate-45 bg-warning'
+					: state === 'loading'
+						? 'animate-spin rounded-full border-2 border-muted border-t-transparent motion-reduce:animate-none motion-reduce:border-t-muted'
+						: 'rounded-full bg-success'
+	);
+	let plateGlyph = $derived(
+		state === 'loading' ? 'border-plate-ink border-t-transparent' : 'bg-plate-ink'
 	);
 </script>
 
 <span
 	class={cn(
-		'status inline-flex max-w-full min-w-0 items-center gap-2 font-mono text-[0.8125rem] text-ink-dim',
+		'status inline-flex max-w-full min-w-0 items-center gap-2 text-sm font-medium',
+		onPlate ? 'text-plate-ink' : 'text-ink',
 		compact && 'text-xs'
 	)}
 	data-state={state}
 >
-	<span
-		class={cn(
-			'relative size-2 shrink-0',
-			glyphSurface,
-			state === 'loading' &&
-				'animate-[glyph-scan_0.9s_linear_infinite] [mask-image:linear-gradient(90deg,#000_0_3px,transparent_3px_4px)] [mask-size:4px_100%] [mask-repeat:repeat-x] motion-reduce:animate-none'
-		)}
-		aria-hidden="true"
-	></span>
-	<span
-		class={cn('overflow-hidden text-ellipsis whitespace-nowrap', marked && 'text-scarlet-lamp')}
-	>
-		{label}
-	</span>
+	<span class={cn('size-2.5 shrink-0', glyph, onPlate && plateGlyph)} aria-hidden="true"></span>
+	<span class="truncate">{label}</span>
 </span>

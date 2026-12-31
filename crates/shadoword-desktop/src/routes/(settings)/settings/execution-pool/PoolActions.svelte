@@ -5,14 +5,14 @@
 	const state = getPoolDraftContext();
 </script>
 
-<div class="flex min-h-[3.45rem] items-center justify-end gap-4 px-[0.85rem] py-[0.65rem]">
-	<div class="mr-auto grid text-[0.6875rem] text-ink-dim" aria-live="polite">
+<div class="flex items-center justify-end gap-4 px-6 py-4 max-[800px]:px-4">
+	<div class="mr-auto grid text-sm text-ink" aria-live="polite">
 		{#if state.app.poolFeedback}<span>{state.app.poolFeedback}</span>{/if}
-		{#if state.localActionError && state.localActionError !== state.app.poolFeedback}<small
-				class="text-scarlet-lamp">{state.localActionError}</small
+		{#if state.localActionError && state.localActionError !== state.app.poolFeedback}<span
+				class="text-error">{state.localActionError}</span
 			>{/if}
 	</div>
-	<Button size="sm" disabled={state.locked} onclick={() => state.applyPool()}
+	<Button disabled={state.locked} onclick={() => state.applyPool()}
 		>{state.app.poolApplyState === 'applying' ? 'Applying…' : 'Apply & reload'}</Button
 	>
 </div>

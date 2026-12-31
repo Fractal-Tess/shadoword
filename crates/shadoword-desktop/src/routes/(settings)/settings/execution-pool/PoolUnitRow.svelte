@@ -12,33 +12,32 @@
 
 	let { unit, index }: { unit: ExecutionUnitConfig; index: number } = $props();
 	const state = getPoolDraftContext();
-	const controlClass = 'grid min-w-0 content-start gap-1';
-	const labelClass = 'text-[0.65rem] font-[620] text-ink-muted';
-	const hintClass = 'text-[0.62rem] leading-[1.3] text-ink-muted';
+	const controlClass = 'grid min-w-0 content-start gap-1.5';
+	const labelClass = 'text-sm font-medium text-ink';
 </script>
 
 <fieldset
-	class={cn('m-0 min-w-0 border-0 px-[0.85rem] py-3', index > 0 && 'border-t border-line')}
+	class={cn('min-w-0 px-6 py-5 max-[800px]:px-4', index > 0 && 'border-t border-rule')}
 	disabled={state.locked}
 >
-	<legend class="float-left w-[3.4rem] pt-6 font-mono text-[0.65rem] text-ink-muted">
+	<legend class="float-left mb-4 w-full font-display text-base font-semibold text-ink">
 		Unit {index + 1}
 	</legend>
 	<div
-		class="grid grid-cols-[minmax(8rem,0.8fr)_minmax(12rem,1.6fr)_minmax(8rem,0.65fr)] gap-[0.55rem] max-[1050px]:grid-cols-2 max-[760px]:grid-cols-1"
+		class="clear-both grid grid-cols-[minmax(0,0.8fr)_minmax(0,1.3fr)_minmax(0,1fr)] gap-x-5 gap-y-4 max-[1050px]:grid-cols-2 max-[760px]:grid-cols-1"
 	>
 		<div class={controlClass}>
 			<span class={labelClass}>Stable ID</span>
 			<div
-				class="bg-void/35 flex h-8 items-center border border-line px-3 font-mono text-[0.72rem] text-ink-dim"
+				class="flex h-9 items-center truncate rounded-md bg-paper-3 px-3 font-mono text-sm text-ink"
 				aria-label={`Execution unit ${index + 1} stable ID`}
 			>
 				{unit.id}
 			</div>
 			{#if state.fieldError(index, 'id')}
-				<small class={cn(hintClass, 'text-scarlet-lamp')}>{state.fieldError(index, 'id')}</small>
+				<small class="hint text-error">{state.fieldError(index, 'id')}</small>
 			{:else}
-				<small class={hintClass}>Fixed for this worker and kept across reloads.</small>
+				<small class="hint">Fixed for this worker and kept across reloads.</small>
 			{/if}
 		</div>
 		<label class={controlClass}>
@@ -54,16 +53,15 @@
 				onValueChange={(value) => state.setExecutionDevice(index, value)}
 			/>
 			{#if state.fieldError(index, 'device')}
-				<small
-					id={`execution-unit-${index}-device-error`}
-					class={cn(hintClass, 'text-scarlet-lamp')}>{state.fieldError(index, 'device')}</small
+				<small id={`execution-unit-${index}-device-error`} class="hint text-error"
+					>{state.fieldError(index, 'device')}</small
 				>
 			{:else if unit.target.kind === 'gpu' && state.gpuName(unit.target.device)}
-				<small class={hintClass}>
+				<small class="hint tabular-nums">
 					{formatBytes(state.gpuName(unit.target.device)?.free_vram ?? 0)} free VRAM
 				</small>
 			{:else}
-				<small class={hintClass}>Choose the processor that owns this worker.</small>
+				<small class="hint">Choose the processor that owns this worker.</small>
 			{/if}
 		</label>
 		{#if unit.target.kind === 'cpu'}
@@ -73,6 +71,7 @@
 					type="number"
 					min="1"
 					max="256"
+					class="font-mono"
 					value={unit.target.threads ?? 4}
 					aria-label={`CPU threads for ${unit.id || `unit ${index + 1}`}`}
 					oninput={(event) =>
@@ -81,7 +80,7 @@
 							target: { kind: 'cpu', threads: Number(event.currentTarget.value) }
 						})}
 				/>
-				<small class={hintClass}>CPU threads used by this worker for inference.</small>
+				<small class="hint">CPU threads used by this worker for inference.</small>
 			</label>
 		{:else}
 			<label class={controlClass}>
@@ -90,19 +89,20 @@
 					type="number"
 					min="1"
 					max="256"
+					class="font-mono"
 					value={unit.target.host_threads ?? DEFAULT_GPU_HOST_THREADS}
 					aria-label={`CPU helper threads for ${unit.id || `unit ${index + 1}`}`}
 					oninput={(event) => state.setGpuHostThreads(index, Number(event.currentTarget.value))}
 				/>
-				<small class={hintClass}>
+				<small class="hint">
 					CPU threads used for audio preprocessing and operations not handled by the GPU. Four is
 					the upstream default; additional threads may not improve performance.
 				</small>
 			</label>
 		{/if}
 	</div>
-	<div class="mt-[0.55rem] ml-[3.4rem] flex items-center gap-4 text-[0.6875rem] text-ink-dim">
-		<label class="inline-flex items-center gap-[0.35rem]">
+	<div class="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-ink">
+		<label class="inline-flex items-center gap-2">
 			<Switch
 				checked={unit.enabled ?? true}
 				onclick={() => state.replaceUnit(index, { ...unit, enabled: !(unit.enabled ?? true) })}
@@ -110,7 +110,7 @@
 			/>
 			<span>Enabled</span>
 		</label>
-		<label class="inline-flex items-center gap-[0.35rem]">
+		<label class="inline-flex items-center gap-2">
 			<Switch
 				checked={unit.required ?? true}
 				onclick={() => state.replaceUnit(index, { ...unit, required: !(unit.required ?? true) })}
@@ -118,24 +118,24 @@
 			/>
 			<span>Required to reload</span>
 		</label>
-		<div class="ml-auto flex">
+		<div class="ml-auto flex gap-1">
 			<Button
 				variant="ghost"
-				size="icon-xs"
+				size="icon-sm"
 				disabled={index === 0}
 				aria-label={`Move ${unit.id || `unit ${index + 1}`} up`}
 				onclick={() => state.moveUnit(index, -1)}><ArrowUp data-icon="inline-start" /></Button
 			>
 			<Button
 				variant="ghost"
-				size="icon-xs"
+				size="icon-sm"
 				disabled={index === state.units.length - 1}
 				aria-label={`Move ${unit.id || `unit ${index + 1}`} down`}
 				onclick={() => state.moveUnit(index, 1)}><ArrowDown data-icon="inline-start" /></Button
 			>
 			<Button
 				variant="ghost"
-				size="icon-xs"
+				size="icon-sm"
 				aria-label={`Delete ${unit.id || `unit ${index + 1}`}`}
 				onclick={() => state.removeUnit(index)}><Trash2 data-icon="inline-start" /></Button
 			>

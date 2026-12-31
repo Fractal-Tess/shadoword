@@ -16,14 +16,20 @@
 	<title>Models · Shadoword</title>
 </svelte:head>
 
-<div class="grid gap-4">
+<div class="grid gap-6">
 	<ModelsHeader />
 	{#if state.mode === 'open_router'}
 		<UnsupportedProvider />
 	{:else}
-		<RuntimeBand />
 		<ModelNotice />
-		<ModelCatalog />
-		<CustomModels />
+		<div
+			class="grid grid-cols-[minmax(0,1fr)_20rem] items-start gap-x-8 gap-y-8 max-[1199px]:grid-cols-1"
+		>
+			<div class="grid gap-8">
+				<ModelCatalog />
+				<CustomModels />
+			</div>
+			<RuntimeBand />
+		</div>
 	{/if}
 </div>

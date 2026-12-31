@@ -1,6 +1,5 @@
 <script lang="ts">
-	import { Cpu, HardDrive, MonitorCog } from '@lucide/svelte';
-	import { Badge } from '$lib/components/ui/badge';
+	import { Check, Minus } from '@lucide/svelte';
 	import ExecutionPool from './execution-pool/ExecutionPool.svelte';
 	import SettingsPanel from '../SettingsPanel.svelte';
 	import SettingsRow from '../SettingsRow.svelte';
@@ -15,62 +14,58 @@
 	const allBackends = ['cpu', 'cuda', 'vulkan'] as const;
 </script>
 
-<SettingsPanel class="mb-4">
+<SettingsPanel class="mb-8">
 	<SettingsRow>
 		<div>
-			<span class="inline-flex items-center gap-[0.4rem] text-xs font-[570] text-ink">
-				<Cpu size={14} aria-hidden="true" /> Build support
-			</span>
-			<p class="mt-[0.2rem] text-[0.6875rem] leading-[1.45] text-ink-muted">
-				Backends compiled into this Shadoword runtime.
-			</p>
+			<span class="row-title">Build support</span>
+			<p class="row-note">Backends compiled into this Shadoword runtime.</p>
 		</div>
-		<div
-			class="flex flex-wrap justify-end gap-[0.4rem] max-[800px]:justify-start"
+		<ul
+			class="flex flex-wrap justify-end gap-x-6 gap-y-1 text-sm max-[800px]:justify-start"
 			aria-label="Compiled Whisper backends"
 		>
 			{#each allBackends as backend (backend)}
-				<Badge
-					variant="outline"
-					class={compiledBackends.includes(backend) ? undefined : 'opacity-[0.45]'}
-				>
-					{backend.toUpperCase()} · {compiledBackends.includes(backend) ? 'built' : 'not built'}
-				</Badge>
+				{@const built = compiledBackends.includes(backend)}
+				<li class={['inline-flex items-center gap-1.5', built ? 'text-ink' : 'text-muted']}>
+					{#if built}<Check size={14} aria-hidden="true" />{:else}<Minus
+							size={14}
+							aria-hidden="true"
+						/>{/if}
+					{backend.toUpperCase()}
+					{built ? 'built' : 'not built'}
+				</li>
 			{/each}
-		</div>
+		</ul>
 	</SettingsRow>
 	<SettingsRow>
 		<div>
-			<span class="inline-flex items-center gap-[0.4rem] text-xs font-[570] text-ink">
-				<MonitorCog size={14} aria-hidden="true" /> Detected hardware
-			</span>
-			<p class="mt-[0.2rem] text-[0.6875rem] leading-[1.45] text-ink-muted">
-				Devices currently available to the selected runtime.
-			</p>
+			<span class="row-title">Detected hardware</span>
+			<p class="row-note">Devices currently available to the selected runtime.</p>
 		</div>
 		<div
-			class="grid justify-items-end gap-1 text-right font-mono text-[0.6875rem] text-ink-muted max-[800px]:justify-items-start max-[800px]:text-left"
+			class="grid justify-items-end gap-1 text-right text-sm text-ink max-[800px]:justify-items-start max-[800px]:text-left"
 		>
 			{#if devices.length > 0}
 				{#each devices as device (device.id)}
-					<span>GPU {device.id} · {device.name} · {formatBytes(device.free_vram)} free</span>
+					<span class="flex flex-wrap justify-end gap-x-4 max-[800px]:justify-start">
+						<span class="text-muted">GPU {device.id}</span>
+						<span>{device.name}</span>
+						<span class="tabular-nums">{formatBytes(device.free_vram)} free</span>
+					</span>
 				{/each}
 			{:else}
-				<span>CPU execution available · no compatible GPU detected</span>
+				<span>CPU execution available</span>
+				<span class="text-muted">No compatible GPU detected</span>
 			{/if}
 		</div>
 	</SettingsRow>
-	<SettingsRow class="grid-cols-1 gap-[0.7rem]">
+	<SettingsRow class="grid-cols-1">
 		<div>
-			<span class="inline-flex items-center gap-[0.4rem] text-xs font-[570] text-ink">
-				<HardDrive size={14} aria-hidden="true" /> Active model path
-			</span>
-			<p class="mt-[0.2rem] text-[0.6875rem] leading-[1.45] text-ink-muted">
-				The model file used by this execution target.
-			</p>
+			<span class="row-title">Active model path</span>
+			<p class="row-note">The model file used by this execution target.</p>
 		</div>
 		<code
-			class="block min-w-0 border border-line bg-night px-3 py-[0.65rem] text-[0.6875rem] leading-[1.45] [overflow-wrap:anywhere] text-ink-dim"
+			class="block min-w-0 rounded-md bg-paper-3 px-3 py-2 text-sm leading-relaxed wrap-anywhere text-ink"
 		>
 			{runtime?.model_path || 'No model selected'}
 		</code>

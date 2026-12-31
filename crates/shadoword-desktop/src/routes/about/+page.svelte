@@ -1,173 +1,115 @@
 <script lang="ts">
-	import { CodeXml, ExternalLink, FileJson, FolderOpen, ShieldCheck } from '@lucide/svelte';
+	import { CodeXml, ExternalLink } from '@lucide/svelte';
 	import { Badge } from '$lib/components/ui/badge';
 	import { Button } from '$lib/components/ui/button';
 	import { BrandMark } from '$lib/components/ui/brand-mark';
 	import { SurfaceHeader } from '$lib/components/ui/surface-header';
+
+	const principles = [
+		{
+			title: 'User-controlled inference',
+			body: 'Run locally, on infrastructure you operate, or through OpenRouter when chosen.'
+		},
+		{
+			title: 'Desktop-native flow',
+			body: 'Capture with a global shortcut and deliver text to the active application.'
+		},
+		{
+			title: 'Visible system state',
+			body: 'Know which microphone, model, backend, and output path are active.'
+		}
+	];
+
+	const parts = [
+		{ part: 'Desktop', name: 'Tauri 2', body: 'Small native shell and Linux integration.' },
+		{ part: 'Interface', name: 'SvelteKit', body: 'Reactive UI compiled into static assets.' },
+		{ part: 'System', name: 'Rust', body: 'Audio, VAD, inference, API, and delivery.' },
+		{
+			part: 'Components',
+			name: 'shadcn-svelte',
+			body: 'Accessible primitives under Shadoword styling.'
+		}
+	];
 </script>
 
 <svelte:head>
 	<title>About · Shadoword</title>
 </svelte:head>
 
-<div class="grid gap-5">
+<div class="grid gap-8">
 	<SurfaceHeader
 		title="Local by default, connected by choice."
 		description="Shadoword is a Linux-first speech-to-text workspace for local, self-hosted, or direct provider transcription."
 	/>
 
-	<section
-		class="flex min-h-32 items-center justify-between gap-8 border border-line bg-plate p-6 [@media(max-width:620px)]:flex-col [@media(max-width:620px)]:items-start"
+	<div
+		class="grid grid-cols-[minmax(0,1fr)_24rem] items-start gap-x-10 gap-y-8 max-[1199px]:grid-cols-1"
 	>
-		<div>
-			<BrandMark />
-			<p class="mt-[0.6rem] mb-0 max-w-[38rem] text-[0.8125rem] leading-normal text-ink-dim">
-				Run locally, connect to your own API, or opt into OpenRouter per recording.
-			</p>
-		</div>
-		<div class="grid justify-items-end gap-1 [@media(max-width:620px)]:justify-items-start">
-			<span class="text-[0.6875rem] font-[680] tracking-[0.08em] text-ink-muted uppercase">
-				Linux desktop
-			</span>
-			<strong class="font-mono text-xl font-[550] text-ink">0.13.0</strong>
-			<Badge variant="outline">Production</Badge>
-		</div>
-	</section>
-
-	<div class="grid grid-cols-[1.1fr_0.9fr] gap-4 [@media(max-width:850px)]:grid-cols-1">
-		<section class="border border-line bg-plate">
-			<header class="flex items-center gap-2 border-b border-line px-4 py-[0.8rem] text-ink-dim">
-				<ShieldCheck size={16} />
-				<h2
-					class="m-0 font-display text-[0.6875rem] leading-none font-[680] tracking-[0.08em] text-ink-muted uppercase"
-				>
-					Product principles
-				</h2>
-			</header>
-			<ul class="m-0 list-none p-0">
-				<li class="grid grid-cols-[2.1rem_1fr] gap-[0.85rem] px-4 py-[0.9rem]">
-					<span
-						class="origin-left [transform:scaleX(var(--squeeze-label))] self-start pt-[0.05rem] font-display text-[2rem] leading-none font-normal text-transparent [-webkit-text-stroke:1px_var(--line-strong)]"
-						>01</span
-					>
-					<div>
-						<strong class="text-xs font-[570] text-ink">User-controlled inference</strong>
-						<p class="mt-1 mb-0 text-[0.6875rem] leading-[1.45] text-ink-muted">
-							Run locally, on infrastructure you operate, or through OpenRouter when chosen.
-						</p>
-					</div>
-				</li>
-				<li class="grid grid-cols-[2.1rem_1fr] gap-[0.85rem] border-t border-line px-4 py-[0.9rem]">
-					<span
-						class="origin-left [transform:scaleX(var(--squeeze-label))] self-start pt-[0.05rem] font-display text-[2rem] leading-none font-normal text-transparent [-webkit-text-stroke:1px_var(--line-strong)]"
-						>02</span
-					>
-					<div>
-						<strong class="text-xs font-[570] text-ink">Desktop-native flow</strong>
-						<p class="mt-1 mb-0 text-[0.6875rem] leading-[1.45] text-ink-muted">
-							Capture with a global shortcut and deliver text to the active application.
-						</p>
-					</div>
-				</li>
-				<li class="grid grid-cols-[2.1rem_1fr] gap-[0.85rem] border-t border-line px-4 py-[0.9rem]">
-					<span
-						class="origin-left [transform:scaleX(var(--squeeze-label))] self-start pt-[0.05rem] font-display text-[2rem] leading-none font-normal text-transparent [-webkit-text-stroke:1px_var(--line-strong)]"
-						>03</span
-					>
-					<div>
-						<strong class="text-xs font-[570] text-ink">Visible system state</strong>
-						<p class="mt-1 mb-0 text-[0.6875rem] leading-[1.45] text-ink-muted">
-							Know which microphone, model, backend, and output path are active.
-						</p>
-					</div>
-				</li>
+		<section aria-labelledby="principles-title">
+			<h2 id="principles-title" class="text-xl">Product principles</h2>
+			<ul class="mt-3">
+				{#each principles as principle (principle.title)}
+					<li class="border-t border-rule py-5 first:border-t-0 first:pt-1">
+						<h3 class="text-lg">{principle.title}</h3>
+						<p class="mt-1 text-base text-ink-2">{principle.body}</p>
+					</li>
+				{/each}
 			</ul>
 		</section>
 
-		<section class="border border-line bg-plate">
-			<header class="flex items-center gap-2 border-b border-line px-4 py-[0.8rem] text-ink-dim">
-				<FolderOpen size={16} />
-				<h2
-					class="m-0 font-display text-[0.6875rem] leading-none font-[680] tracking-[0.08em] text-ink-muted uppercase"
+		<section
+			class="rounded-card border border-rule notebook-grid max-[1199px]:order-first"
+			aria-label="This build"
+		>
+			<div class="px-6 pt-6 pb-5">
+				<BrandMark />
+				<p class="mt-3 text-sm text-ink-2">
+					Run locally, connect to your own API, or opt into OpenRouter per recording.
+				</p>
+			</div>
+			<div class="flex items-center gap-3 border-t border-rule px-6 py-4">
+				<span class="text-sm text-muted">Linux desktop</span>
+				<strong class="ml-auto font-display text-lg font-semibold text-ink tabular-nums"
+					>0.13.0</strong
 				>
-					Storage
-				</h2>
-			</header>
-			<div class="grid grid-cols-[1.25rem_1fr] items-start gap-[0.65rem] p-4 text-ink-muted">
-				<FileJson size={15} />
-				<div class="grid min-w-0 gap-[0.4rem]">
-					<span class="text-xs font-[570] text-ink">Desktop configuration</span>
-					<code
-						class="overflow-hidden text-[0.6875rem] text-ellipsis whitespace-nowrap text-ink-dim"
-					>
-						~/.config/shadoword/desktop.json
-					</code>
-				</div>
+				<Badge variant="outline">Production</Badge>
 			</div>
-			<div
-				class="grid grid-cols-[1.25rem_1fr] items-start gap-[0.65rem] border-t border-line p-4 text-ink-muted"
-			>
-				<FolderOpen size={15} />
-				<div class="grid min-w-0 gap-[0.4rem]">
-					<span class="text-xs font-[570] text-ink">Local models</span>
-					<code
-						class="overflow-hidden text-[0.6875rem] text-ellipsis whitespace-nowrap text-ink-dim"
-					>
-						~/.local/share/shadoword/models
-					</code>
+			<h2 id="storage-title" class="border-t border-rule px-6 pt-5 text-lg">Storage</h2>
+			<dl class="grid gap-3 px-6 pt-2 pb-5" aria-labelledby="storage-title">
+				<div class="min-w-0">
+					<dt class="text-sm text-muted">Desktop configuration</dt>
+					<dd class="mt-0.5 text-sm wrap-anywhere text-ink">
+						<code>~/.config/shadoword/desktop.json</code>
+					</dd>
 				</div>
-			</div>
+				<div class="min-w-0">
+					<dt class="text-sm text-muted">Local models</dt>
+					<dd class="mt-0.5 text-sm wrap-anywhere text-ink">
+						<code>~/.local/share/shadoword/models</code>
+					</dd>
+				</div>
+			</dl>
 		</section>
 	</div>
 
-	<section
-		class="grid grid-cols-4 border border-line bg-plate [@media(max-width:850px)]:grid-cols-2"
-	>
-		<div class="p-4">
-			<span class="text-[0.6875rem] font-[680] tracking-[0.08em] text-ink-muted uppercase">
-				Desktop
-			</span>
-			<strong class="mt-[0.4rem] block text-[0.8125rem] font-semibold text-ink">Tauri 2</strong>
-			<p class="mt-[0.35rem] mb-0 text-[0.6875rem] leading-[1.4] text-ink-muted">
-				Small native shell and Linux integration.
-			</p>
-		</div>
-		<div class="border-l border-line p-4">
-			<span class="text-[0.6875rem] font-[680] tracking-[0.08em] text-ink-muted uppercase">
-				Interface
-			</span>
-			<strong class="mt-[0.4rem] block text-[0.8125rem] font-semibold text-ink">SvelteKit</strong>
-			<p class="mt-[0.35rem] mb-0 text-[0.6875rem] leading-[1.4] text-ink-muted">
-				Reactive UI compiled into static assets.
-			</p>
-		</div>
-		<div
-			class="border-l border-line p-4 [@media(max-width:850px)]:border-t [@media(max-width:850px)]:border-l-0"
-		>
-			<span class="text-[0.6875rem] font-[680] tracking-[0.08em] text-ink-muted uppercase">
-				System
-			</span>
-			<strong class="mt-[0.4rem] block text-[0.8125rem] font-semibold text-ink">Rust</strong>
-			<p class="mt-[0.35rem] mb-0 text-[0.6875rem] leading-[1.4] text-ink-muted">
-				Audio, VAD, inference, API, and delivery.
-			</p>
-		</div>
-		<div class="border-l border-line p-4 [@media(max-width:850px)]:border-t">
-			<span class="text-[0.6875rem] font-[680] tracking-[0.08em] text-ink-muted uppercase">
-				Components
-			</span>
-			<strong class="mt-[0.4rem] block text-[0.8125rem] font-semibold text-ink">
-				shadcn-svelte
-			</strong>
-			<p class="mt-[0.35rem] mb-0 text-[0.6875rem] leading-[1.4] text-ink-muted">
-				Accessible primitives under Shadoword styling.
-			</p>
-		</div>
+	<section aria-labelledby="parts-title">
+		<h2 id="parts-title" class="text-xl">Built with</h2>
+		<dl class="mt-3 rounded-card border border-rule bg-paper-2">
+			{#each parts as item (item.part)}
+				<div
+					class="grid grid-cols-[8rem_10rem_minmax(0,1fr)] items-baseline gap-x-6 border-t border-rule px-6 py-3.5 first:border-t-0"
+				>
+					<dt class="text-sm text-muted">{item.part}</dt>
+					<dd class="row-title">{item.name}</dd>
+					<dd class="text-sm text-ink-2">{item.body}</dd>
+				</div>
+			{/each}
+		</dl>
 	</section>
 
-	<footer class="flex items-center justify-between gap-4 border-t border-line pt-4">
-		<span class="text-[0.6875rem] text-ink-muted">MIT licensed · built in the open</span>
-		<div class="flex gap-[0.35rem]">
+	<footer class="flex items-center justify-between gap-4 border-t border-rule pt-5">
+		<span class="text-sm text-muted">MIT licensed, built in the open</span>
+		<div class="flex gap-2">
 			<Button
 				variant="outline"
 				size="sm"
@@ -175,7 +117,7 @@
 				target="_blank"
 				rel="noreferrer"
 			>
-				<CodeXml size={14} />Source<ExternalLink size={13} />
+				<CodeXml />Source<ExternalLink />
 			</Button>
 			<Button
 				variant="ghost"
@@ -184,7 +126,7 @@
 				target="_blank"
 				rel="noreferrer"
 			>
-				License<ExternalLink size={13} />
+				License<ExternalLink />
 			</Button>
 		</div>
 	</footer>

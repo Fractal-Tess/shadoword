@@ -73,14 +73,12 @@
 	title="Transcription"
 	description="Recognition and segmentation preferences for the active runtime."
 >
-	{#snippet icon()}<Captions size={16} aria-hidden="true" />{/snippet}
+	{#snippet icon()}<Captions size={18} aria-hidden="true" />{/snippet}
 	<SettingsPanel>
 		<SettingsRow>
 			<div>
-				<label for="english-only" class="text-xs font-[570] text-ink">English recognition</label>
-				<p class="mt-[0.2rem] text-[0.6875rem] leading-[1.45] text-ink-muted">
-					Constrain recognition to English instead of detecting language.
-				</p>
+				<label for="english-only" class="row-title">English recognition</label>
+				<p class="row-note">Constrain recognition to English instead of detecting language.</p>
 			</div>
 			<Switch
 				id="english-only"
@@ -92,10 +90,8 @@
 		</SettingsRow>
 		<SettingsRow>
 			<div>
-				<label for="streaming-segments" class="text-xs font-[570] text-ink">
-					Submit pause-separated segments
-				</label>
-				<p class="mt-[0.2rem] text-[0.6875rem] leading-[1.45] text-ink-muted">
+				<label for="streaming-segments" class="row-title">Submit pause-separated segments</label>
+				<p class="row-note">
 					{settings.mode === 'open_router'
 						? 'Use on-device voice activity detection to submit each completed WAV segment in order.'
 						: 'Commit pause-separated segments while recording, or transcribe once after stop.'}
@@ -109,15 +105,10 @@
 				aria-label="Submit pause-separated segments"
 			/>
 		</SettingsRow>
-		<SettingsRow class="grid-cols-1 gap-3">
+		<SettingsRow class="grid-cols-1 gap-y-4 py-5">
 			<div>
-				<label for="custom-vocabulary" class="text-xs font-[570] text-ink">
-					Custom vocabulary
-				</label>
-				<p
-					id="custom-vocabulary-description"
-					class="mt-[0.2rem] text-[0.6875rem] leading-[1.45] text-ink-muted"
-				>
+				<label for="custom-vocabulary" class="row-title">Custom vocabulary</label>
+				<p id="custom-vocabulary-description" class="row-note">
 					Enter a correct spelling, then press Space or Enter to add it. Use × to remove a word.
 				</p>
 			</div>
@@ -144,9 +135,12 @@
 				</Button>
 			</div>
 			<div class="flex flex-col gap-2">
-				<label for="vocabulary-filter" class="text-xs font-[570] text-ink">
-					Filter vocabulary
-				</label>
+				<div class="flex items-baseline justify-between gap-4">
+					<label for="vocabulary-filter" class="row-title">Filter vocabulary</label>
+					<p role="status" class="hint tabular-nums">
+						Showing {visibleWords.length} of {vocabularyWords.length} words
+					</p>
+				</div>
 				<Input
 					id="vocabulary-filter"
 					type="search"
@@ -156,17 +150,14 @@
 					spellcheck={false}
 					aria-controls="vocabulary-words"
 				/>
-				<p role="status" class="text-[0.6875rem] leading-[1.45] text-ink-muted">
-					Showing {visibleWords.length} of {vocabularyWords.length} words
-				</p>
 				<ul
 					id="vocabulary-words"
 					aria-label="Custom vocabulary words"
-					class="flex max-h-48 min-w-0 flex-wrap gap-2 overflow-y-auto p-1"
+					class="flex max-h-48 min-w-0 flex-wrap gap-2 overflow-y-auto py-1"
 				>
 					{#each visibleWords as word (word)}
 						<li class="max-w-full min-w-0">
-							<Badge variant="outline" class="h-auto max-w-full gap-1 py-1 pr-1">
+							<Badge variant="outline" class="h-auto max-w-full gap-1 py-0.5 pr-0.5 text-sm">
 								<span class="min-w-0 wrap-anywhere whitespace-normal">{word}</span>
 								<Button
 									variant="ghost"
@@ -182,12 +173,12 @@
 					{/each}
 				</ul>
 				{#if vocabularyWords.length === 0}
-					<p class="text-[0.6875rem] leading-[1.45] text-ink-muted">No vocabulary added yet.</p>
+					<p class="row-note">No vocabulary added yet.</p>
 				{:else if visibleWords.length === 0}
-					<p class="text-[0.6875rem] leading-[1.45] text-ink-muted">No words match your filter.</p>
+					<p class="row-note">No words match your filter.</p>
 				{/if}
 			</div>
-			<p id="custom-vocabulary-help" class="text-[0.6875rem] leading-[1.45] text-ink-muted">
+			<p id="custom-vocabulary-help" class="hint">
 				These are recognition hints, not automatic replacements. Remove all words to disable.
 				Filtering only changes this view; every saved word is still sent as a hint. Keep the list
 				short; Whisper only uses a limited amount of vocabulary context.

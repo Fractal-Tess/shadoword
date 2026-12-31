@@ -1,0 +1,16 @@
+[
+	{
+		"mode": "redesign",
+		"depth": "full",
+		"scope": "app",
+		"genre": "modern-minimal",
+		"theme": "Furrow",
+		"axes": "light/grotesk-sans/warm",
+		"shape": "app screen",
+		"nav": "desk sidebar, icon rail under 1000px",
+		"signature": "the dictation page, whose ink plate turns scarlet while the microphone is open",
+		"waived": ["72"],
+		"prompt": "redesign the Shadoword desktop app, a Linux speech-to-text tool",
+		"date": "2026-12-31"
+	}
+]

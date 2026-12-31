@@ -6,6 +6,11 @@
 	let { children, class: className }: { children: Snippet; class?: ClassValue } = $props();
 </script>
 
-<div class={cn('border border-line bg-plate [&>*+*]:border-t [&>*+*]:border-line', className)}>
+<div
+	class={cn(
+		'rounded-card border border-rule bg-paper-2 shadow-card [&>*+*]:border-t [&>*+*]:border-rule',
+		className
+	)}
+>
 	{@render children()}
 </div>

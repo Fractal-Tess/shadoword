@@ -18,14 +18,12 @@
 	title="Output"
 	description="Control where completed transcript text is delivered."
 >
-	{#snippet icon()}<Send size={16} aria-hidden="true" />{/snippet}
+	{#snippet icon()}<Send size={18} aria-hidden="true" />{/snippet}
 	<SettingsPanel>
 		<SettingsRow>
 			<div>
-				<label for="copy-final" class="text-xs font-[570] text-ink">Copy final transcript</label>
-				<p class="mt-[0.2rem] text-[0.6875rem] leading-[1.45] text-ink-muted">
-					Write the completed transcript to the system clipboard.
-				</p>
+				<label for="copy-final" class="row-title">Copy final transcript</label>
+				<p class="row-note">Write the completed transcript to the system clipboard.</p>
 			</div>
 			<Switch
 				id="copy-final"
@@ -37,10 +35,8 @@
 		</SettingsRow>
 		<SettingsRow>
 			<div>
-				<label for="paste-method" class="text-xs font-[570] text-ink">
-					Active-window delivery
-				</label>
-				<p class="mt-[0.2rem] text-[0.6875rem] leading-[1.45] text-ink-muted">
+				<label for="paste-method" class="row-title">Active-window delivery</label>
+				<p class="row-note">
 					Type directly or paste into the active window through the native host.
 				</p>
 			</div>
@@ -56,15 +52,13 @@
 		</SettingsRow>
 		<SettingsRow>
 			<div>
-				<span class="text-xs font-[570] text-ink">Transcript spacing</span>
-				<p class="mt-[0.2rem] text-[0.6875rem] leading-[1.45] text-ink-muted">
+				<span class="row-title">Transcript spacing</span>
+				<p class="row-note">
 					Add whitespace around each delivered transcript so consecutive recordings stay separate.
 				</p>
 			</div>
-			<div
-				class="grid w-[var(--control-width)] max-w-full grid-cols-2 gap-2 max-[520px]:grid-cols-1"
-			>
-				<label class="grid gap-1 text-[0.6875rem] text-ink-muted" for="output-prefix">
+			<div class="grid w-[var(--control-width)] max-w-full grid-cols-2 gap-2">
+				<label class="grid gap-1 text-xs text-muted" for="output-prefix">
 					Before transcript
 					<Select
 						id="output-prefix"
@@ -75,7 +69,7 @@
 						ariaLabel="Spacing before transcript"
 					/>
 				</label>
-				<label class="grid gap-1 text-[0.6875rem] text-ink-muted" for="output-suffix">
+				<label class="grid gap-1 text-xs text-muted" for="output-suffix">
 					After transcript
 					<Select
 						id="output-suffix"
@@ -91,16 +85,12 @@
 		{#if form.pasteMethod !== 'none' && form.pasteMethod !== 'direct'}
 			<SettingsRow>
 				<div>
-					<label for="paste-delay" class="text-xs font-[570] text-ink">
-						Clipboard paste delay
-					</label>
-					<p class="mt-[0.2rem] text-[0.6875rem] leading-[1.45] text-ink-muted">
-						Wait for the clipboard owner before sending the shortcut.
-					</p>
+					<label for="paste-delay" class="row-title">Clipboard paste delay</label>
+					<p class="row-note">Wait for the clipboard owner before sending the shortcut.</p>
 				</div>
 				<div class="flex w-[var(--control-width)] max-w-full items-center gap-2">
 					<Input
-						class="min-w-0 flex-1"
+						class="min-w-0 flex-1 font-mono tabular-nums"
 						id="paste-delay"
 						type="number"
 						min="0"
@@ -109,7 +99,7 @@
 						value={form.pasteDelay}
 						oninput={(event) => form.setPasteDelay(event.currentTarget.value)}
 					/>
-					<span class="font-mono text-[0.6875rem] text-ink-muted">ms</span>
+					<span class="text-sm text-muted">ms</span>
 				</div>
 			</SettingsRow>
 		{/if}

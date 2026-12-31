@@ -85,7 +85,12 @@ const fragmentShader = `
 	}
 `;
 
-function colorChannels(hex: string) {
+/** Takes a hex colour, or the name of a custom property whose value is one, so the cells can be
+ *  spelled as a token and still reach the shader as numbers. */
+function colorChannels(canvas: HTMLCanvasElement, color: string) {
+	const hex = color.startsWith('--')
+		? getComputedStyle(canvas).getPropertyValue(color).trim()
+		: color;
 	const match = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
 	if (!match) return [0, 0, 0] as const;
 	return [
@@ -181,6 +186,8 @@ export function createBlinkingSquaresAttachment(
 		let previousFrame = 0;
 		let enabled = false;
 		let renderConfig = getConfig();
+		let square = colorChannels(canvas, renderConfig.squareColor);
+		let background = colorChannels(canvas, renderConfig.backgroundColor);
 		const startedAt = performance.now();
 
 		function resize() {
@@ -197,13 +204,11 @@ export function createBlinkingSquaresAttachment(
 		function renderFrame(now: number, animate: boolean) {
 			resize();
 			const [directionX, directionY] = directionVector(renderConfig.direction);
-			const [squareRed, squareGreen, squareBlue] = colorChannels(renderConfig.squareColor);
-			const [backgroundRed, backgroundGreen, backgroundBlue] = colorChannels(
-				renderConfig.backgroundColor
-			);
+			const [squareRed, squareGreen, squareBlue] = square;
+			const [backgroundRed, backgroundGreen, backgroundBlue] = background;
 			gl.uniform2f(uniforms.resolution, canvas.width, canvas.height);
 			gl.uniform1f(uniforms.time, animate ? (now - startedAt) / 1000 : 0);
-			gl.uniform1f(uniforms.grid, Math.min(Math.max(renderConfig.gridSize, 8), 200));
+			gl.uniform1f(uniforms.grid, Math.min(Math.max(renderConfig.gridSize, 1), 200));
 			gl.uniform2f(uniforms.direction, directionX, directionY);
 			gl.uniform1f(uniforms.falloff, renderConfig.falloff);
 			gl.uniform1f(uniforms.fadeStart, renderConfig.fadeStart);
@@ -262,6 +267,8 @@ export function createBlinkingSquaresAttachment(
 
 		$effect(() => {
 			renderConfig = getConfig();
+			square = colorChannels(canvas, renderConfig.squareColor);
+			background = colorChannels(canvas, renderConfig.backgroundColor);
 			enabled = renderConfig.active;
 			syncLoop();
 			return stopLoop;

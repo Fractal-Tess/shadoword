@@ -16,15 +16,15 @@
 </script>
 
 <div
-	class="absolute top-[1.15rem] right-5 grid max-w-68 justify-items-start gap-[0.4rem] border border-l-2 border-scarlet bg-plate px-[0.85rem] py-3 [@media(max-width:860px)]:static [@media(max-width:860px)]:mx-5 [@media(max-width:860px)]:max-w-none"
+	class="mx-4 mb-4 grid justify-items-start gap-1 rounded-md bg-error-soft px-4 py-3.5"
 	role="alert"
 >
-	<strong class="font-mono text-[0.8125rem] leading-normal font-normal text-ink">
+	<strong class="row-title">
 		{context.app.captureState === 'error'
 			? 'The last capture failed'
 			: `${modeLabel(context.mode)} transcription unavailable`}
 	</strong>
-	<span class="font-mono text-xs leading-[1.4] tracking-[0.04em] text-ink-muted">
+	<span class="max-w-full text-sm leading-normal break-words text-ink-2">
 		{context.app.error ??
 			(context.mode === 'remote'
 				? 'Check the endpoint and bearer token in Settings, then retry.'
@@ -36,7 +36,7 @@
 							: 'Enter and verify an OpenRouter API key in Execution settings.'
 					: 'Select or download a local model, then refresh the runtime.')}
 	</span>
-	<Button class="mt-[0.2rem]" variant="outline" size="sm" onclick={handleAction}>
+	<Button class="mt-2" variant="outline" size="sm" onclick={handleAction}>
 		{context.mode === 'open_router' && !context.app.openRouterReady
 			? context.app.settings?.openrouter_key_configured
 				? 'Review key'

@@ -18,10 +18,9 @@
 		lines: string[];
 	}>;
 	const environmentButtonClass = cn(
-		'grid min-h-16 min-w-0 cursor-pointer place-items-center gap-1 rounded-none border-0 bg-plate px-1 py-2 font-[inherit] text-ink-muted',
-		'transition-colors duration-[120ms] ease-linear hover:not-disabled:bg-raised hover:not-disabled:text-ink focus-visible:relative focus-visible:z-[1] focus-visible:-outline-offset-2',
-		'disabled:cursor-not-allowed disabled:opacity-50 aria-checked:bg-raised aria-checked:text-scarlet-lamp aria-checked:shadow-[inset_0_2px_0_var(--scarlet)] aria-checked:hover:not-disabled:text-scarlet-lamp',
-		'max-[999px]:min-h-[4.5rem]'
+		'group/target h-9 w-full min-w-0 justify-start gap-3 px-2.5 text-ink focus-visible:relative focus-visible:z-(--z-raised)',
+		'aria-checked:bg-ink aria-checked:disabled:opacity-100 aria-checked:text-paper-2 aria-checked:hover:not-disabled:bg-ink aria-checked:hover:not-disabled:text-paper-2',
+		'max-[999px]:h-auto max-[999px]:min-h-14 max-[999px]:flex-col max-[999px]:justify-center max-[999px]:gap-1 max-[999px]:px-1 max-[999px]:py-1.5 [@media(max-height:720px)]:max-[999px]:min-h-12 [@media(max-height:720px)]:max-[999px]:gap-0.5 [@media(max-height:720px)]:max-[999px]:py-1'
 	);
 
 	const handleKeydown = async (event: KeyboardEvent, current: number) => {
@@ -40,9 +39,9 @@
 	};
 </script>
 
-<div class="grid border-b border-line bg-night">
+<div class="shrink-0">
 	<div
-		class="grid w-full grid-cols-3 gap-px border border-line-strong bg-line-strong max-[999px]:grid-cols-1"
+		class="grid w-full gap-0.5 rounded-card border border-rule bg-paper-2 p-1 shadow-card"
 		role="radiogroup"
 		aria-label="Execution target"
 	>
@@ -67,9 +66,8 @@
 				{:else}
 					<OpenRouterIcon size={19} title="" />
 				{/if}
-				<span
-					class="grid max-w-full text-center font-mono text-[0.6875rem] leading-[1.1] font-[650] tracking-[-0.025em]"
-				>
+				<span class="truncate max-[999px]:hidden">{environment.label}</span>
+				<span class="hidden text-center text-xs leading-tight max-[999px]:grid">
 					{#each environment.lines as line (line)}<span>{line}</span>{/each}
 				</span>
 			</Button>

@@ -82,10 +82,8 @@
 
 <SettingsRow class={rowClass}>
 	<div>
-		<label for="openrouter-model" class="text-xs font-[570] text-ink">Transcription model</label>
-		<p class="mt-[0.2rem] text-[0.6875rem] leading-[1.45] text-ink-muted">
-			Use an OpenRouter model with transcription output.
-		</p>
+		<label for="openrouter-model" class="row-title">Transcription model</label>
+		<p class="row-note">Use an OpenRouter model with transcription output.</p>
 	</div>
 	<div class="flex w-[var(--control-width)] max-w-full min-w-0 flex-wrap items-center gap-2">
 		<Select
@@ -102,11 +100,11 @@
 		/>
 	</div>
 	{#if selectedModel}
-		<p class="col-span-full text-[0.6875rem] leading-normal text-ink-muted">
+		<p class="col-span-full row-note">
 			{selectedModel.description}
 		</p>
 	{:else if settings.app.openRouterModelsError}
-		<p class="col-span-full text-[0.6875rem] text-scarlet-lamp" role="alert">
+		<p class="col-span-full text-sm text-error" role="alert">
 			{settings.app.openRouterModelsError}
 		</p>
 	{/if}
@@ -114,14 +112,12 @@
 
 <SettingsRow class={rowClass}>
 	<div>
-		<label for="openrouter-key" class="text-xs font-[570] text-ink">OpenRouter API key</label>
-		<p class="mt-[0.2rem] text-[0.6875rem] leading-[1.45] text-ink-muted">
-			Stored only in the native Shadoword desktop configuration.
-		</p>
+		<label for="openrouter-key" class="row-title">OpenRouter API key</label>
+		<p class="row-note">Stored only in the native Shadoword desktop configuration.</p>
 	</div>
 	<div class="relative w-[var(--control-width)] max-w-full min-w-0">
 		<Input
-			class="pr-8"
+			class="pr-10"
 			id="openrouter-key"
 			value={openRouter.keyValue}
 			type={openRouter.showKey ? 'text' : 'password'}
@@ -132,7 +128,7 @@
 		<Button
 			variant="ghost"
 			size="icon-xs"
-			class="absolute top-1/2 right-1 -translate-y-1/2 text-ink-dim hover:text-ink"
+			class="absolute top-1/2 right-1 -translate-y-1/2 active:not-disabled:not-aria-[haspopup]:-translate-y-1/2"
 			onclick={() => openRouter.toggleKeyVisibility()}
 			aria-label={openRouter.showKey ? 'Hide OpenRouter key' : 'Show OpenRouter key'}
 			disabled={settings.locked || openRouter.keyValue === ''}
@@ -151,21 +147,10 @@
 			aria-busy={openRouter.connectionState === 'testing'}
 		>
 			{#if keyStatus}
-				<span
-					class={cn(
-						'inline-flex min-w-0 items-center gap-[0.45rem] border bg-plate py-[0.2rem] pr-[0.5rem] pl-[0.45rem] uppercase',
-						'[&_.status]:text-[0.625rem] [&_.status]:tracking-[0.09em]',
-						keyStatus.state === 'ready' && 'border-line-strong',
-						keyStatus.state === 'offline' && 'border-scarlet',
-						(keyStatus.state === 'warning' || keyStatus.state === 'loading') && 'border-line'
-					)}
-					title={keyStatus.title || undefined}
-				>
-					<StatusIndicator compact state={keyStatus.state} label={keyStatus.label} />
+				<span class="inline-flex min-w-0 items-center gap-3" title={keyStatus.title || undefined}>
+					<StatusIndicator state={keyStatus.state} label={keyStatus.label} />
 					{#if keyStatus.readout}
-						<span
-							class="min-w-0 shrink-0 border-l border-line pl-[0.45rem] font-mono text-[0.625rem] tracking-[0.09em] text-ink-dim tabular-nums"
-						>
+						<span class="min-w-0 shrink-0 text-sm text-muted tabular-nums">
 							{keyStatus.readout}
 						</span>
 					{/if}
@@ -193,9 +178,7 @@
 	</div>
 </SettingsRow>
 
-<p
-	class="m-0 border-l border-scarlet bg-plate px-[0.8rem] py-[0.65rem] text-[0.6875rem] leading-[1.55] text-ink-muted"
->
+<p class="max-w-none rounded-b-card bg-paper-3 px-6 py-4 text-sm text-ink max-[800px]:px-4">
 	With segmented delivery enabled, OpenRouter receives each pause-separated WAV in order. Otherwise,
 	it receives one WAV after recording stops.
 </p>

@@ -48,18 +48,18 @@
 	<title>History · Shadoword</title>
 </svelte:head>
 
-<div class="grid gap-4">
+<div class="grid gap-6">
 	<SurfaceHeader
 		title="Everything you have said."
 		description="Transcripts are kept on this machine across restarts. Review, copy, or remove them."
 	>
 		{#snippet actions()}
-			<span class="font-mono text-[0.625rem] text-ink-muted">
+			<span class="text-sm text-muted">
 				{history.length}
 				{history.length === 1 ? 'transcript' : 'transcripts'}
 			</span>
 			<Button
-				variant="ghost"
+				variant="outline"
 				size="sm"
 				onclick={() => {
 					lastDeleted = null;
@@ -73,7 +73,10 @@
 	</SurfaceHeader>
 
 	{#if history.length > 0}
-		<section aria-label="Transcript history">
+		<section
+			class="rounded-card border border-rule bg-paper-2 shadow-card"
+			aria-label="Transcript history"
+		>
 			{#each history as item (item.id)}
 				<HistoryEntry
 					{item}
@@ -85,26 +88,25 @@
 		</section>
 	{:else}
 		<section
-			class="grid min-h-88 place-items-center content-center border border-dashed border-line-strong bg-plate text-center"
+			class="grid min-h-72 content-center rounded-card border border-rule px-8 py-10 notebook-grid"
 		>
-			<div class="grid size-13 place-items-center border border-line text-ink-muted">
-				<Clock3 size={22} strokeWidth={1.5} />
-			</div>
-			<h2
-				class="mt-4 mb-[0.35rem] font-display text-lg leading-none font-normal tracking-[0.035em] text-ink uppercase"
-			>
+			<h2 class="flex items-center gap-3 text-xl">
+				<Clock3 class="text-muted" size={22} strokeWidth={1.6} aria-hidden="true" />
 				No transcripts yet
 			</h2>
-			<p class="mt-0 mb-4 text-xs text-ink-dim">
+			<p class="mt-2 text-base text-muted">
 				Start a recording or use
-				{app.settings?.hotkey_shortcut.toUpperCase() ?? 'the global shortcut'} to create the first entry.
+				<kbd
+					class="rounded-sm border border-muted bg-paper-2 px-1.5 py-0.5 font-mono text-sm text-ink"
+					>{app.settings?.hotkey_shortcut.toUpperCase() ?? 'the global shortcut'}</kbd
+				> to create the first entry.
 			</p>
 		</section>
 	{/if}
 
 	{#if lastDeleted}
 		<div
-			class="sticky bottom-4 ml-auto flex w-[min(24rem,100%)] items-center justify-between gap-4 border border-line-strong bg-raised py-[0.65rem] pr-3 pl-[0.9rem] text-[0.6875rem] text-ink-dim shadow-[0_0.65rem_1.5rem_rgb(0_0_0/0.34)]"
+			class="sticky bottom-4 ml-auto flex w-[min(24rem,100%)] items-center justify-between gap-4 rounded-card border border-muted bg-paper-2 py-2.5 pr-3 pl-4 text-sm text-ink shadow-lift"
 		>
 			<span>Transcript deleted.</span>
 			<Button bind:ref={undoButton} variant="outline" size="sm" onclick={undoDelete}>Undo</Button>

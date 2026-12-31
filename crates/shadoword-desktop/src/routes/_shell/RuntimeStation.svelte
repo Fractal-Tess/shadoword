@@ -4,6 +4,7 @@
 	import { useDesktopShell } from '$lib/shell/desktop-shell-context';
 	import { formatDuration } from '$lib/display';
 	import type { RuntimeState } from '$lib/types';
+	import { cn } from '$lib/utils';
 
 	const shell = useDesktopShell();
 	const app = shell.app;
@@ -49,43 +50,33 @@
 </script>
 
 <RivetedPlate
-	class="mx-[0.85rem] mt-auto mb-[0.85rem] px-[0.95rem] pt-[0.95rem] pb-4 max-[999px]:mx-2 max-[999px]:mt-auto max-[999px]:mb-[0.85rem] max-[999px]:px-1 max-[999px]:py-[0.65rem]"
+	class={cn(
+		'mt-auto shrink-0 p-3 max-[999px]:px-0 max-[999px]:py-2',
+		app.recording && 'border-accent'
+	)}
 >
-	<div class="mt-[0.2rem] mb-[0.8rem] flex items-center max-[999px]:m-0 max-[999px]:justify-center">
+	<div
+		class="flex items-baseline justify-between gap-2 max-[999px]:justify-center [&_.status]:max-[999px]:gap-1.5"
+	>
 		<StatusIndicator state={runtimeState} label={runtimeLabel} compact active={app.recording} />
+		<span class="truncate text-xs text-muted max-[999px]:hidden">{providerLabel}</span>
 	</div>
 	<div class="max-[999px]:hidden">
-		<span
-			class="block font-mono text-[0.625rem] leading-none tracking-[0.14em] text-ink-muted uppercase"
-			>{providerLabel}</span
-		>
 		<strong
-			class="mt-[0.4rem] block max-w-full font-display text-[1.375rem] leading-none font-normal tracking-[0.01em] [overflow-wrap:anywhere] text-ink uppercase"
+			class="mt-1.5 block max-w-full font-display text-base leading-tight font-semibold [overflow-wrap:anywhere] text-ink"
 		>
 			{modelName}
 		</strong>
-		<dl class="mt-[0.8rem] grid grid-cols-2 border-t border-line pt-[0.6rem]" aria-live="polite">
-			<div class="grid min-w-0 gap-[0.25rem] pr-[0.55rem]">
-				<dt
-					class="font-mono text-[0.625rem] leading-none tracking-[0.12em] text-ink-muted uppercase"
-				>
-					Inference
-				</dt>
-				<dd
-					class="m-0 overflow-hidden font-mono text-[0.75rem] leading-none text-ellipsis whitespace-nowrap text-ink tabular-nums"
-				>
+		<dl class="mt-2.5 grid grid-cols-2 border-t border-rule pt-2 text-xs" aria-live="polite">
+			<div class="grid min-w-0 pr-2">
+				<dt class="text-muted">Inference</dt>
+				<dd class="m-0 truncate text-ink tabular-nums">
 					{lastResult ? `${lastResult.elapsed_ms} ms` : '—'}
 				</dd>
 			</div>
-			<div class="grid min-w-0 gap-[0.25rem] border-l border-line pl-[0.55rem]">
-				<dt
-					class="font-mono text-[0.625rem] leading-none tracking-[0.12em] text-ink-muted uppercase"
-				>
-					Clip
-				</dt>
-				<dd
-					class="m-0 overflow-hidden font-mono text-[0.75rem] leading-none text-ellipsis whitespace-nowrap text-ink tabular-nums"
-				>
+			<div class="grid min-w-0 border-l border-rule pl-3">
+				<dt class="text-muted">Clip</dt>
+				<dd class="m-0 truncate text-ink tabular-nums">
 					{lastResult ? formatDuration(lastResult.audio_duration_ms) : '—'}
 				</dd>
 			</div>

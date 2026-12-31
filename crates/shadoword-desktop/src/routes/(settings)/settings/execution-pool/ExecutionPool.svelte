@@ -35,29 +35,26 @@
 	setPoolDraftContext(state);
 </script>
 
-<section class="border-t border-line pt-[1.35rem]" aria-labelledby="pool-title">
-	<header class="flex items-center justify-between gap-4 max-[760px]:items-start">
+<section class="grid gap-4" aria-labelledby="pool-title">
+	<header class="flex items-end justify-between gap-4">
 		<div>
-			<h2
-				id="pool-title"
-				class="m-0 font-display text-[1.125rem] leading-none font-normal tracking-[0.035em] text-ink uppercase"
-			>
-				Execution pool
-			</h2>
-			<p class="mt-1 mb-0 max-w-[68ch] text-[0.72rem] leading-[1.45] text-ink-muted">
+			<h2 id="pool-title" class="text-xl">Execution pool</h2>
+			<p class="mt-1 text-sm text-muted">
 				Configure bounded workers without interrupting active transcription.
 			</p>
 		</div>
-		<div class="flex items-baseline gap-[0.6rem] font-mono text-[0.6875rem] text-ink-muted">
+		<div class="flex items-baseline gap-2 text-sm text-muted">
 			<span>Generation</span>
-			<strong class="text-base font-normal text-ink tabular-nums">
+			<strong class="text-base text-ink tabular-nums">
 				{state.poolStatus?.generation ?? runtime.generation ?? '—'}
 			</strong>
 		</div>
 	</header>
 
-	<PoolTelemetry />
-	<PoolActiveUnits />
-	<PoolDrainingNotice />
+	<div class="rounded-card border border-rule bg-paper-2 shadow-card">
+		<PoolTelemetry />
+		<PoolActiveUnits />
+		<PoolDrainingNotice />
+	</div>
 	<PoolEditor />
 </section>

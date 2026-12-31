@@ -4,33 +4,33 @@
 	import type { HTMLAnchorAttributes, HTMLButtonAttributes } from 'svelte/elements';
 
 	export const buttonVariants = tv({
-		base: "rounded-lg border border-transparent bg-clip-padding text-sm font-medium focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg:not([class*='size-'])]:size-4 group/button inline-flex shrink-0 items-center justify-center whitespace-nowrap transition-all motion-reduce:transition-colors motion-reduce:active:not-aria-[haspopup]:translate-y-0 outline-none select-none disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+		base: "group/button inline-flex shrink-0 cursor-pointer items-center justify-center rounded-md border border-transparent text-sm font-medium whitespace-nowrap no-underline transition-[background-color,border-color,color,transform] duration-(--dur-micro) ease-out select-none active:not-disabled:not-aria-[haspopup]:translate-y-px disabled:cursor-not-allowed disabled:opacity-55 aria-disabled:cursor-not-allowed aria-disabled:opacity-55 aria-invalid:border-error motion-reduce:transition-colors motion-reduce:active:not-aria-[haspopup]:translate-y-0 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
 		variants: {
 			variant: {
-				default: 'bg-primary text-primary-foreground [a]:hover:bg-primary/80',
+				default: 'bg-ink text-paper-2 shadow-key-solid hover:not-disabled:bg-ink-2',
 				outline:
-					'border-border bg-background hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50',
+					'border-rule bg-paper-2 text-ink shadow-key hover:not-disabled:border-muted aria-expanded:border-muted',
 				secondary:
-					'bg-secondary text-secondary-foreground hover:bg-secondary/80 aria-expanded:bg-secondary aria-expanded:text-secondary-foreground',
+					'bg-paper-3 text-ink hover:not-disabled:bg-rule aria-expanded:bg-paper-3 aria-expanded:text-ink',
 				ghost:
-					'hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50',
+					'text-muted hover:not-disabled:bg-paper-3 hover:not-disabled:text-ink aria-expanded:bg-paper-3 aria-expanded:text-ink',
 				destructive:
-					'bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40',
-				link: 'text-primary underline-offset-4 hover:underline'
+					'border-rule bg-paper-2 text-error shadow-key hover:not-disabled:border-error hover:not-disabled:bg-error-soft',
+				record:
+					'bg-accent text-accent-ink shadow-key-solid hover:not-disabled:bg-live aria-pressed:bg-ink aria-pressed:text-paper-2 aria-pressed:hover:not-disabled:bg-ink-2',
+				link: 'text-ink underline-offset-4 hover:underline'
 			},
 			size: {
-				default:
-					'h-8 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2',
-				xs: "h-6 gap-1 rounded-[min(var(--radius-md),10px)] px-2 text-xs in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3",
-				sm: "h-7 gap-1 rounded-[min(var(--radius-md),12px)] px-2.5 text-[0.8rem] in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3.5",
-				lg: 'h-9 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2',
-				icon: 'size-8',
-				'icon-xs':
-					"size-6 rounded-[min(var(--radius-md),10px)] in-data-[slot=button-group]:rounded-lg [&_svg:not([class*='size-'])]:size-3",
-				'icon-sm':
-					'size-7 rounded-[min(var(--radius-md),12px)] in-data-[slot=button-group]:rounded-lg',
-				'icon-lg': 'size-9',
-				capture: "size-20 [&_svg:not([class*='size-'])]:size-8"
+				default: 'h-9 gap-2 px-3.5',
+				xs: "h-7 gap-1 px-2 text-xs [&_svg:not([class*='size-'])]:size-3.5",
+				sm: "h-8 gap-1.5 px-3 [&_svg:not([class*='size-'])]:size-3.5",
+				lg: 'h-10 gap-2 px-3.5',
+				icon: 'size-9',
+				'icon-xs': "size-7 [&_svg:not([class*='size-'])]:size-3.5",
+				'icon-sm': 'size-8',
+				'icon-lg': 'size-10',
+				capture:
+					"h-40 w-full rounded-card [@media(max-height:720px)]:h-24 [&_svg:not([class*='size-'])]:size-12 [@media(max-height:720px)]:[&_svg:not([class*='size-'])]:size-9"
 			}
 		},
 		defaultVariants: {

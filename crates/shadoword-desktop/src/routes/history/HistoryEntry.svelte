@@ -1,6 +1,5 @@
 <script lang="ts">
-	import { Check, Clock3, Copy, Trash2 } from '@lucide/svelte';
-	import { Badge } from '$lib/components/ui/badge';
+	import { Check, Copy, Trash2 } from '@lucide/svelte';
 	import { Button } from '$lib/components/ui/button';
 	import { formatDuration, formatRecordedAt, serviceModeLabel } from '$lib/display';
 	import type { HistoryRecord } from '$lib/types';
@@ -26,59 +25,47 @@
 	};
 </script>
 
-<article class="group grid grid-cols-[1.5rem_minmax(0,1fr)] gap-[0.8rem]">
-	<div
-		class="relative flex justify-center after:absolute after:top-5 after:bottom-0 after:w-px after:bg-line after:content-[''] group-last:after:hidden"
-		aria-hidden="true"
-	>
-		<span class="z-1 mt-[1.15rem] size-2 border-2 border-night bg-ink"></span>
-	</div>
-	<div
-		class="mb-[0.7rem] border border-line bg-plate transition-[border-color,background-color] duration-150 ease-in-out hover:border-line-strong hover:bg-raised"
-	>
-		<header
-			class="flex items-center justify-between gap-4 border-b border-line py-[0.55rem] pr-[0.65rem] pl-[0.9rem]"
+<article
+	class="grid grid-cols-[10rem_minmax(0,1fr)_auto] gap-x-6 border-t border-rule px-6 py-5 first:border-t-0 max-[820px]:grid-cols-[minmax(0,1fr)_auto] max-[820px]:gap-y-3 max-[820px]:px-4"
+>
+	<div class="grid content-start gap-0.5">
+		<time class="text-sm font-medium text-ink tabular-nums" datetime={item.recorded_at}
+			>{formatRecordedAt(item.recorded_at)}</time
 		>
-			<div class="flex items-center gap-[0.4rem] font-mono text-[0.6875rem] text-ink-muted">
-				<Clock3 size={13} /><time datetime={item.recorded_at}
-					>{formatRecordedAt(item.recorded_at)}</time
-				>
-			</div>
-			<div class="flex items-center gap-[0.15rem]">
-				<Button variant="ghost" size="icon-sm" onclick={onCopy} aria-label="Copy transcript">
-					{#if copied}<Check size={14} />{:else}<Copy size={14} />{/if}
-				</Button>
-				<Button
-					variant="ghost"
-					size="icon-sm"
-					onclick={onDelete}
-					aria-label="Delete transcript"
-					data-history-delete={item.id}
-				>
-					<Trash2 size={14} />
-				</Button>
-			</div>
-		</header>
-		<p class="m-0 max-w-[72ch] px-4 pt-4 pb-[0.85rem] text-sm leading-[1.6] text-ink">
-			{item.text}
-		</p>
-		<footer class="flex flex-wrap items-center gap-[0.7rem] px-4 pb-4">
-			<Badge variant="outline">{serviceModeLabel(item.mode)} · {item.engine}</Badge>
-			<span class="font-mono text-[0.6875rem] text-ink-muted">
-				{formatDuration(item.audio_duration_ms)} audio
-			</span>
-			<span class="font-mono text-[0.6875rem] text-ink-muted">
-				{item.segments}
+		<span class="mt-1 text-xs text-muted">{serviceModeLabel(item.mode)}</span>
+		<span class="text-xs break-words text-muted">{item.engine}</span>
+	</div>
+	<div class="min-w-0 max-[820px]:col-span-full max-[820px]:row-start-2">
+		<p class="max-w-[66ch] text-base leading-relaxed text-ink">{item.text}</p>
+		<div class="mt-2.5 flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-muted">
+			<span
+				><span class="tabular-nums">{formatDuration(item.audio_duration_ms)}</span>
+				audio</span
+			>
+			<span>
+				<span class="tabular-nums">{item.segments}</span>
 				{item.segments === 1 ? 'segment' : 'segments'}
 			</span>
-			<span class="font-mono text-[0.6875rem] text-ink-muted">
-				{item.elapsed_ms}ms inference
-			</span>
+			<span><span class="tabular-nums">{item.elapsed_ms} ms</span> inference</span>
 			{#if item.cost_usd != null}
-				<span class="border-l border-scarlet pl-[0.7rem] font-mono text-[0.6875rem] text-ink">
-					{formatCost(item.cost_usd)} request cost
-				</span>
+				<span class="text-ink"
+					><span class="tabular-nums">{formatCost(item.cost_usd)}</span> request cost</span
+				>
 			{/if}
-		</footer>
+		</div>
+	</div>
+	<div class="-mt-1 flex items-start gap-1">
+		<Button variant="ghost" size="icon-sm" onclick={onCopy} aria-label="Copy transcript">
+			{#if copied}<Check />{:else}<Copy />{/if}
+		</Button>
+		<Button
+			variant="ghost"
+			size="icon-sm"
+			onclick={onDelete}
+			aria-label="Delete transcript"
+			data-history-delete={item.id}
+		>
+			<Trash2 />
+		</Button>
 	</div>
 </article>

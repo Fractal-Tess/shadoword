@@ -128,7 +128,7 @@ export class PoolDraftState {
 			{ value: 'cpu', label: 'CPU', detail: 'Host processor' },
 			...this.gpuDevices.map((device) => ({
 				value: `gpu:${device.id}`,
-				label: `GPU ${device.id} · ${device.name}`,
+				label: `GPU ${device.id} ${device.name}`,
 				detail: `${formatBytes(device.total_vram)} VRAM`,
 				disabled: device.id !== currentDevice && this.assignedGpuDevices.has(device.id)
 			}))
@@ -243,9 +243,9 @@ export class PoolDraftState {
 	}
 
 	targetLabel(target: ExecutionTarget) {
-		if (target.kind === 'cpu') return `CPU · ${target.threads ?? 'auto'} threads`;
+		if (target.kind === 'cpu') return `CPU, ${target.threads ?? 'auto'} threads`;
 		const device = this.gpuName(target.device);
-		return `GPU ${target.device}${device ? ` · ${device.name}` : ''} · ${target.host_threads ?? DEFAULT_GPU_HOST_THREADS} CPU helper threads`;
+		return `GPU ${target.device}${device ? ` ${device.name}` : ''}, ${target.host_threads ?? DEFAULT_GPU_HOST_THREADS} CPU helper threads`;
 	}
 
 	statusState(state: ExecutionUnitState): RuntimeState {
