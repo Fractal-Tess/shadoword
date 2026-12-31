@@ -121,7 +121,7 @@
 
       cudaDeps =
         pkgs: with pkgs.cudaPackages; [
-          cuda_cccl
+          cccl
           cuda_cudart
           cuda_nvcc
           libcublas
@@ -355,7 +355,7 @@
               runHook postInstall
             '';
 
-            outputHash = "sha256-LMB+D2FrUTkBdKnh27/bjELxNE166BpEs3t3YZOlrS0=";
+            outputHash = "sha256-cGCOLGAAeUCgy/A46tIvVoaxYPjQaQ6Zg35cuivLyzs=";
             outputHashAlgo = "sha256";
             outputHashMode = "recursive";
           };
