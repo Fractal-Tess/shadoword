@@ -286,7 +286,11 @@
           buildInputs = packageBuildDeps;
 
           env = (if cudaSupport then cudaEnv pkgs else commonEnv pkgs) // extraEnv;
-          preBuild = pkgs.lib.optionalString (frontendNodeModules != null) ''
+          preBuild = ''
+            # Link the AWS-LC bundled with the locked aws-lc-sys crate into
+            # the standalone archives, as Cargo does in the development shell.
+            unset AWS_LC_SYS_USE_SYSTEM
+          '' + pkgs.lib.optionalString (frontendNodeModules != null) ''
             unset LIBOPUS_STATIC OPUS_STATIC
             cp -R ${frontendNodeModules} crates/shadoword-desktop/node_modules
             chmod -R u+w crates/shadoword-desktop/node_modules
