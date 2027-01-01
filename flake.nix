@@ -123,6 +123,7 @@
         pkgs: with pkgs.cudaPackages; [
           cccl
           cuda_cudart
+          cuda_culibos
           cuda_nvcc
           libcublas
         ];
@@ -670,8 +671,7 @@
               export CUDACXX="$CUDA_HOME/bin/nvcc"
               export CMAKE_CUDA_COMPILER="$CUDACXX"
 
-              # CUDA 12.9 supports GCC 14 but not the current nixpkgs GCC 15.
-              # CMake's CUDA compiler-id test otherwise fails before Rust builds.
+              # Keep the host compiler aligned with the CUDA package builds.
               export CUDAHOSTCXX="${pkgs.gcc14}/bin/g++"
               export CMAKE_CUDA_HOST_COMPILER="$CUDAHOSTCXX"
               export CUDAARCHS="86"

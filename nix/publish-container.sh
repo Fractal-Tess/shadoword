@@ -21,5 +21,15 @@ docker image inspect "$loaded_image" >/dev/null
 for target_tag in "$@"; do
   [[ -n "$target_tag" ]] || continue
   docker image tag "$loaded_image" "$target_tag"
-  docker image push "$target_tag"
+  # A registry can report an unknown blob just after accepting the layers.
+  # Reuse the loaded image and retry the same tag with a bounded delay.
+  for attempt in 1 2 3; do
+    if docker image push "$target_tag"; then
+      break
+    fi
+    if (( attempt == 3 )); then
+      exit 1
+    fi
+    sleep "$((attempt * 10))"
+  done
 done
