@@ -1,30 +1,30 @@
 {
-  "version": "0.14.1",
+  "version": "0.15.0",
   "systems": {
     "x86_64-linux": {
       "shadoword-api": {
-        "url": "https://github.com/Fractal-Tess/shadoword/releases/download/v0.14.1/shadoword-api-cpu-x86_64-linux.tar.gz",
-        "hash": "sha256-Wewktnlj9JUrcir0RB8md9Mpx+bxchrZfMmmpxbKhjs="
+        "url": "https://github.com/Fractal-Tess/shadoword/releases/download/v0.15.0/shadoword-api-cpu-x86_64-linux.tar.gz",
+        "hash": "sha256-4qhSCJwWYOrqzYSGLtXIa7GCr4wGJT9lmQWbU6sYwow="
       },
       "shadoword-api-cuda": {
-        "url": "https://github.com/Fractal-Tess/shadoword/releases/download/v0.14.1/shadoword-api-cuda-x86_64-linux.tar.gz",
-        "hash": "sha256-i5F4gLJFUatCQ9UHvAXRnIKYCSHlo+vmTbQMFwnYTtU="
+        "url": "https://github.com/Fractal-Tess/shadoword/releases/download/v0.15.0/shadoword-api-cuda-x86_64-linux.tar.gz",
+        "hash": "sha256-royZM6mIPfinGqJMSpySnOOK8m1cKQ3HFWwRZBwNfAU="
       },
       "shadoword-api-vulkan": {
-        "url": "https://github.com/Fractal-Tess/shadoword/releases/download/v0.14.1/shadoword-api-vulkan-x86_64-linux.tar.gz",
-        "hash": "sha256-MytutC8i0mwSGLwCfYGDKNSvXuCWIaT649BE/qcnT54="
+        "url": "https://github.com/Fractal-Tess/shadoword/releases/download/v0.15.0/shadoword-api-vulkan-x86_64-linux.tar.gz",
+        "hash": "sha256-YnCa8etM2WT9gMRL/hdq40dqz4hyNvhvoTTXrs7dc10="
       },
       "shadoword-desktop": {
-        "url": "https://github.com/Fractal-Tess/shadoword/releases/download/v0.14.1/shadoword-desktop-x86_64-linux.tar.gz",
-        "hash": "sha256-2KpvX4QWyNogIyprwCwhKqLx1P+HdY/4R69Gz7FOnPM="
+        "url": "https://github.com/Fractal-Tess/shadoword/releases/download/v0.15.0/shadoword-desktop-x86_64-linux.tar.gz",
+        "hash": "sha256-HgjgIrJ20l3HJ2xKTIPpgTTPFP/AMChRXRCXXcdXmyk="
       },
       "shadoword-desktop-cuda": {
-        "url": "https://github.com/Fractal-Tess/shadoword/releases/download/v0.14.1/shadoword-desktop-cuda-x86_64-linux.tar.gz",
-        "hash": "sha256-VWvtts8r4q0vG9tETjXoE0rWbEUuO3NoEugDtEDQ1xA="
+        "url": "https://github.com/Fractal-Tess/shadoword/releases/download/v0.15.0/shadoword-desktop-cuda-x86_64-linux.tar.gz",
+        "hash": "sha256-MrdooPwLw2dKFhG7wpekrnSAoc9y8NNqmOQKA+Lc/7M="
       },
       "shadoword-desktop-vulkan": {
-        "url": "https://github.com/Fractal-Tess/shadoword/releases/download/v0.14.1/shadoword-desktop-vulkan-x86_64-linux.tar.gz",
-        "hash": "sha256-W8AJgXGb0+SciGTCca1pHb659VTpFs8afsTyXYcdPZk="
+        "url": "https://github.com/Fractal-Tess/shadoword/releases/download/v0.15.0/shadoword-desktop-vulkan-x86_64-linux.tar.gz",
+        "hash": "sha256-rOGdWzqYydLQ90ZaQfJ+Mtu/PnFjWecqH6kPlVOSEsc="
       }
     }
   }
