@@ -6,10 +6,24 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.15.0] - 2027-01-01
+
 ### Added
+
+- WebSocket v4 streams live PCM with revisable previews and ordered final transcripts. The desktop negotiates older protocols when necessary.
+- Authenticated Kokoro speech synthesis at `POST /v1/audio/speech` through local Chorus. Set `SHADOWORD_KOKORO_CHANNEL` to `cpu` or `gpu` to enable it.
 
 - Added `apps.<system>.default` for the CPU API, `apps.<system>.shadoword-desktop` for the CPU desktop, and a Home Manager module for `services.shadoword-desktop`.
 - Custom vocabulary in Transcription settings, with removable word chips and case-insensitive filtering. Space or Enter adds a word. Correct spellings are saved automatically and supplied as recognition hints to local Whisper, the Shadoword API daemon, and supported OpenRouter providers for batch and segmented transcription. Removing all words disables hints; filtering does not change the hints sent to the model, and no text replacement rules are applied.
+
+### Changed
+
+- Redesigned the desktop around the recording controls and working transcript. The interface follows the system light or dark preference.
+- Updated Rust, Bun and Nix dependencies.
+
+### Fixed
+
+- Kept delayed recording responses from affecting subsequent sessions and preserved OpenRouter streaming mode and early previews.
 
 ## [0.14.1] - 2026-09-05
 
@@ -255,7 +269,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Prevented duplicate model loads after eager-preload timeouts.
 - Added bounded remote connect, handshake, read, write, and finalization waits.
 
-[Unreleased]: https://github.com/Fractal-Tess/shadoword/compare/v0.14.1...HEAD
+[Unreleased]: https://github.com/Fractal-Tess/shadoword/compare/v0.15.0...HEAD
+[0.15.0]: https://github.com/Fractal-Tess/shadoword/compare/v0.14.1...v0.15.0
 [0.14.1]: https://github.com/Fractal-Tess/shadoword/compare/v0.14.0...v0.14.1
 [0.14.0]: https://github.com/Fractal-Tess/shadoword/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/Fractal-Tess/shadoword/compare/v0.12.0...v0.13.0

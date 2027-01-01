@@ -355,7 +355,7 @@
               runHook postInstall
             '';
 
-            outputHash = "sha256-cGCOLGAAeUCgy/A46tIvVoaxYPjQaQ6Zg35cuivLyzs=";
+            outputHash = "sha256-ngBZKJy06QqWQr2PqXioZdGGYxzuLlGAIGUaFX44lvs=";
             outputHashAlgo = "sha256";
             outputHashMode = "recursive";
           };

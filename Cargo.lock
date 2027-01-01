@@ -4092,7 +4092,7 @@ dependencies = [
 
 [[package]]
 name = "shadoword-api"
-version = "0.14.1"
+version = "0.15.0"
 dependencies = [
  "anyhow",
  "axum",
@@ -4114,7 +4114,7 @@ dependencies = [
 
 [[package]]
 name = "shadoword-core"
-version = "0.14.1"
+version = "0.15.0"
 dependencies = [
  "anyhow",
  "cpal",
@@ -4136,7 +4136,7 @@ dependencies = [
 
 [[package]]
 name = "shadoword-desktop"
-version = "0.14.1"
+version = "0.15.0"
 dependencies = [
  "anyhow",
  "arboard",
@@ -4165,7 +4165,7 @@ dependencies = [
 
 [[package]]
 name = "shadoword-model-whisper"
-version = "0.14.1"
+version = "0.15.0"
 dependencies = [
  "shadoword-shared",
  "transcribe-rs",
@@ -4173,7 +4173,7 @@ dependencies = [
 
 [[package]]
 name = "shadoword-shared"
-version = "0.14.1"
+version = "0.15.0"
 dependencies = [
  "serde",
  "specta",
